@@ -2,33 +2,21 @@
 
 import { Suspense, useEffect, useState, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useAuthStore } from '../../store/useAuthStore';
+import { authAPI } from '../../lib/api';
 import {
-    fetchBadges,
-    fetchUserBadges,
-    fetchCurrentWeekRanking,
-    fetchChallenges,
-    fetchSharedAchievements,
-    likeSharedAchievement,
-    fetchCommunities,
-    fetchUserCommunities,
-    joinCommunity,
-} from '@/services/gamificationService';
-import type {
-    Badge,
-    UserBadge,
-    Challenge,
-    UserChallenge,
-    SharedAchievement,
-    Community,
-    CommunityMember,
-    CommunityPost,
-} from '@/types/gamification';
-import Cookies from 'js-cookie';
+    useCurrentWeekRanking,
+    useCommunities,
+    useUserCommunities,
+    useJoinCommunity,
+    useCommunityPosts,
+} from '../../hooks/useCommunity';
 
 import { LeaderboardTable } from '../../src/features/comunidad/LeaderboardTable';
 import type { LeaderboardEntry } from '../../src/features/comunidad/LeaderboardRow';
 import CommunityFeed from '../../src/features/comunidad/CommunityFeed';
 import CommunityList from '../../src/features/comunidad/CommunityList';
+import Cookies from 'js-cookie';
 
 type TabId = 'ranking' | 'comunidades' | 'feed';
 
@@ -63,105 +51,54 @@ function ComunidadContent() {
         }
     }, [searchParams]);
 
+    // User details (Auth)
+    const { user, setUser } = useAuthStore();
 
+    useEffect(() => {
+        const token = Cookies.get('access_token');
+        if (!token) {
+            router.push('/login');
+            return;
+        }
+        if (!user) {
+            authAPI.me()
+                .then(r => r.data)
+                .then(d => setUser(d))
+                .catch(() => router.push('/login'));
+        }
+    }, [router, user, setUser]);
 
-    // User details
-    const [user, setUser] = useState<any>(null);
-
-    // Ranking data
-    const [rankingEntries, setRankingEntries] = useState<LeaderboardEntry[]>([]);
-    const [rankingLoading, setRankingLoading] = useState(false);
-
-    // Community data
-    const [communities, setCommunities] = useState<Community[]>([]);
-    const [memberships, setMemberships] = useState<CommunityMember[]>([]);
-    const [communitiesLoading, setCommunitiesLoading] = useState(false);
+    const currentUserId = user?.id ?? 0;
 
     // Selected Community for Feed / Ranking
     const [selectedCommunityId, setSelectedCommunityId] = useState<number | null>(null);
     const [rankingScope, setRankingScope] = useState<'global' | 'community'>('global');
 
-    // Feed data
-    const [feedEntries, setFeedEntries] = useState<CommunityPost[]>([]);
-    const [feedLoading, setFeedLoading] = useState(false);
+    // React Query Hooks
+    const { data: rawRankingEntries = [], isLoading: rankingLoading } = useCurrentWeekRanking(rankingScope, selectedCommunityId);
+    const { data: communities = [], isLoading: communitiesLoading } = useCommunities();
+    const { data: memberships = [], isLoading: membershipsLoading } = useUserCommunities(currentUserId);
+    const { data: feedEntries = [], isLoading: feedLoading } = useCommunityPosts(selectedCommunityId);
+    
+    const joinCommunityMutation = useJoinCommunity();
 
-    // Cargar usuario al inicio
-    useEffect(() => {
-        if (!Cookies.get('access_token')) {
-            router.push('/login');
-            return;
-        }
-        const token = Cookies.get('access_token');
-        const headers = { Authorization: `Bearer ${token}` };
-
-        fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api'}/auth/me/`, { headers })
-            .then(r => r.json())
-            .then(d => setUser(d))
-            .catch(() => { });
-    }, [router]);
-
-    // Cargar datos según tab activo
-    useEffect(() => {
-        if (activeTab === 'ranking' && rankingEntries.length === 0) {
-            setRankingLoading(true);
-            const fetchFn = rankingScope === 'global' || !selectedCommunityId
-                ? fetchCurrentWeekRanking()
-                : import('@/services/gamificationService').then(m => m.fetchCommunityRanking(selectedCommunityId));
-
-            fetchFn
-                .then((data: any[]) => {
-                    const list = Array.isArray(data) ? data : [];
-                    const adapted: LeaderboardEntry[] = list.map((r, idx) => ({
-                        id: r.id ?? idx,
-                        user_id: r.user_id ?? 0,
-                        user_name: r.user_name ?? r.name ?? `Usuario #${r.user_id ?? idx}`,
-                        avatar_initial: r.avatar_initial ?? r.user_name?.[0] ?? r.name?.[0] ?? 'U',
-                        level: r.level ?? 1,
-                        xp: r.xp ?? 0,
-                        streak: r.streak ?? 0,
-                        instrument: r.instrument ?? null,
-                        lessons_completed: r.lessons_completed ?? 0,
-                        is_current_user: r.is_current_user ?? false,
-                        week_start: r.week_start ?? new Date().toISOString().split('T')[0],
-                        position: r.position ?? idx + 1,
-                    }));
-                    setRankingEntries(adapted);
-                })
-                .catch(() => { }).finally(() => setRankingLoading(false));
-        }
-
-        if (activeTab === 'feed' && selectedCommunityId) {
-            setFeedLoading(true);
-            import('@/services/gamificationService').then(m => m.fetchCommunityPosts(selectedCommunityId))
-                .then((data) => setFeedEntries(Array.isArray(data) ? data : []))
-                .catch(() => { }).finally(() => setFeedLoading(false));
-        }
-
-        if (activeTab === 'comunidades' && communities.length === 0) {
-            setCommunitiesLoading(true);
-            Promise.all([
-                fetchCommunities(),
-                user?.id ? fetchUserCommunities(user.id) : Promise.resolve([])
-            ]).then(([c, m]) => {
-                setCommunities(c || []);
-                setMemberships(m || []);
-            }).catch(() => { }).finally(() => setCommunitiesLoading(false));
-        }
-    }, [activeTab, rankingScope, selectedCommunityId, user?.id, communities.length]);
-
-    // Force ranking reload when scope/community changes
-    useEffect(() => {
-        if (activeTab === 'ranking') {
-            setRankingEntries([]); // Clear to trigger effect
-        }
-    }, [rankingScope, selectedCommunityId, activeTab]);
-
-    // Force feed reload when community changes
-    useEffect(() => {
-        if (activeTab === 'feed') {
-            setFeedEntries([]); // Clear to trigger effect
-        }
-    }, [selectedCommunityId, activeTab]);
+    // Map ranking entries to format needed by table
+    const rankingEntries: LeaderboardEntry[] = useMemo(() => {
+        return rawRankingEntries.map((r: any, idx: number) => ({
+            id: r.id ?? idx,
+            user_id: r.user_id ?? 0,
+            user_name: r.user_name ?? r.name ?? `Usuario #${r.user_id ?? idx}`,
+            avatar_initial: r.avatar_initial ?? r.user_name?.[0] ?? r.name?.[0] ?? 'U',
+            level: r.level ?? 1,
+            xp: r.xp ?? 0,
+            streak: r.streak ?? 0,
+            instrument: r.instrument ?? null,
+            lessons_completed: r.lessons_completed ?? 0,
+            is_current_user: r.is_current_user ?? false,
+            week_start: r.week_start ?? new Date().toISOString().split('T')[0],
+            position: r.position ?? idx + 1,
+        }));
+    }, [rawRankingEntries]);
 
     // Auto-seleccionar la primera comunidad para Feed y Ranking por Comunidad
     useEffect(() => {
@@ -170,26 +107,9 @@ function ComunidadContent() {
         }
     }, [memberships, selectedCommunityId]);
 
-
-
-    const currentUserId = user?.id ?? 0;
-
     // Handler para unirse a una comunidad
-    const handleJoinCommunity = async (communityId: number) => {
-        try {
-            const newMembership = await joinCommunity(communityId);
-            setMemberships(prev => [...prev, newMembership]);
-            // Actualizar member_count optimísticamente
-            setCommunities(prev =>
-                prev.map(c =>
-                    c.id === communityId
-                        ? { ...c, member_count: c.member_count + 1 }
-                        : c
-                )
-            );
-        } catch {
-            // Silently fail — el botón volverá a su estado original
-        }
+    const handleJoinCommunity = (communityId: number) => {
+        joinCommunityMutation.mutate(communityId);
     };
 
     return (
@@ -232,7 +152,7 @@ function ComunidadContent() {
                             <div className="segmented-control">
                                 <button
                                     className={rankingScope === 'global' ? 'active' : ''}
-                                    onClick={() => setRankingScope('global')}
+                                    onClick={() => { setRankingScope('global'); setSelectedCommunityId(null); }}
                                 >
                                     Global
                                 </button>
@@ -249,7 +169,7 @@ function ComunidadContent() {
                                     {memberships.length === 0 ? (
                                         <span className="text-muted text-sm">No perteneces a ninguna comunidad aún.</span>
                                     ) : (
-                                        memberships.map(m => (
+                                        memberships.map((m: any) => (
                                             <button
                                                 key={m.community_id}
                                                 className={`pill ${selectedCommunityId === m.community_id ? 'active' : ''}`}
@@ -277,8 +197,6 @@ function ComunidadContent() {
                     </div>
                 )}
 
-
-
                 {activeTab === 'comunidades' && (
                     <div
                         id="panel-comunidades"
@@ -290,12 +208,10 @@ function ComunidadContent() {
                             communities={communities}
                             memberships={memberships}
                             onJoin={handleJoinCommunity}
-                            loading={communitiesLoading}
+                            loading={communitiesLoading || membershipsLoading}
                         />
                     </div>
                 )}
-
-
 
                 {activeTab === 'feed' && (
                     <div
@@ -310,7 +226,7 @@ function ComunidadContent() {
                                 {memberships.length === 0 ? (
                                     <span className="text-muted text-sm">No perteneces a ninguna comunidad aún. Únete a una en la pestaña "Comunidades".</span>
                                 ) : (
-                                    memberships.map(m => (
+                                    memberships.map((m: any) => (
                                         <button
                                             key={m.community_id}
                                             className={`pill ${selectedCommunityId === m.community_id ? 'active' : ''}`}
@@ -326,7 +242,7 @@ function ComunidadContent() {
                         <CommunityFeed
                             communityId={selectedCommunityId}
                             entries={feedEntries}
-                            onNewPost={(post) => setFeedEntries([post, ...feedEntries])}
+                            onNewPost={() => {}} // Feed will be refetched by React Query on mutation
                             loading={feedLoading}
                         />
                     </div>

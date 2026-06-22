@@ -26,11 +26,43 @@ export interface HandPoseState {
   instrument: string;
 }
 
-const EMPTY_POSTURE: PostureResult = { overall: "none", message: "", fingers: [], wristOk: true };
+const WASM_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm";
+const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 
-const MODEL_URL =
-  "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-const WASM_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm";
+// ── MediaPipe Singleton ───────────────────────────────────────
+// El modelo HandLandmarker ocupa ~8MB. Guardándolo en un singleton
+// a nivel de módulo evitamos recargarlo cada vez que el componente
+// de cámara se monta/desmonta al cambiar de pestaña en el dashboard.
+let _sharedLandmarker: HandLandmarker | null = null;
+let _loadingPromise: Promise<HandLandmarker> | null = null;
+
+async function getSharedLandmarker(): Promise<HandLandmarker> {
+  if (_sharedLandmarker) return _sharedLandmarker;
+  if (_loadingPromise) return _loadingPromise;
+
+  _loadingPromise = (async () => {
+    const fileset = await FilesetResolver.forVisionTasks(WASM_BASE);
+    try {
+      _sharedLandmarker = await HandLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
+        runningMode: "VIDEO",
+        numHands: 2,
+      });
+    } catch {
+      _sharedLandmarker = await HandLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: MODEL_URL, delegate: "CPU" },
+        runningMode: "VIDEO",
+        numHands: 2,
+      });
+    }
+    _loadingPromise = null;
+    return _sharedLandmarker;
+  })();
+
+  return _loadingPromise;
+}
+
+const EMPTY_POSTURE: PostureResult = { overall: "none", message: "", fingers: [], wristOk: true };
 
 // ── Landmark indices (MediaPipe Hands, 21 points) ──────────
 const WRIST = 0;
@@ -381,22 +413,8 @@ export function useHandPose(instrument: string = "") {
     startingRef.current = true;
     setState((s) => ({ ...s, isLoading: true, error: null }));
     try {
-      if (!landmarkerRef.current) {
-        const fileset = await FilesetResolver.forVisionTasks(WASM_BASE);
-        try {
-          landmarkerRef.current = await HandLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
-            runningMode: "VIDEO",
-            numHands: 2,
-          });
-        } catch {
-          landmarkerRef.current = await HandLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath: MODEL_URL, delegate: "CPU" },
-            runningMode: "VIDEO",
-            numHands: 2,
-          });
-        }
-      }
+      // Usa el singleton compartido — no recarga el modelo si ya está en memoria
+      landmarkerRef.current = await getSharedLandmarker();
 
       const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
       streamRef.current = stream;
@@ -432,9 +450,11 @@ export function useHandPose(instrument: string = "") {
 
   useEffect(() => {
     return () => {
+      // Al desmontar: solo detener el stream y el rAF.
+      // NO cerramos el landmarker (es el singleton compartido).
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
-      landmarkerRef.current?.close();
+      // landmarkerRef.current?.close(); // ← NO hacer esto con el singleton
     };
   }, []);
 

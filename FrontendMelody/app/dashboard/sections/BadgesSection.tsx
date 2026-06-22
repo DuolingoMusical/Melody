@@ -9,7 +9,7 @@ import {
   FiCheckCircle,
 } from "react-icons/fi";
 import { GiMusicalNotes } from "react-icons/gi";
-import { apiFetch } from "../../../lib/api";
+import { communityAPI } from "../../../lib/api";
 
 interface BadgesSectionProps {
   badges: any[];
@@ -22,17 +22,12 @@ export const BadgesSection = ({ badges }: BadgesSectionProps) => {
   const handleShare = async (ub: any) => {
     setSharing(ub.id);
     try {
-      const res = await apiFetch("/community/achievements/share/", {
-        method: "POST",
-        body: JSON.stringify({
-          badge_id: ub.badge.id,
-          message: `¡Obtuve la insignia "${ub.badge.name}" en MelodyPath! ${ub.badge.icon}`,
-        }),
+      await communityAPI.shareAchievement({
+        badge_id: ub.badge.id,
+        message: `¡Obtuve la insignia "${ub.badge.name}" en MelodyPath! ${ub.badge.icon}`,
       });
-      if (res.ok) {
-        toast.success(`¡Logro compartido en la comunidad! ${ub.badge.icon}`);
-        setSharedIds((prev) => new Set(prev).add(ub.id));
-      }
+      toast.success(`¡Logro compartido en la comunidad! ${ub.badge.icon}`);
+      setSharedIds((prev) => new Set(prev).add(ub.id));
     } catch {
       toast.error("Error al compartir");
     } finally {

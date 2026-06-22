@@ -3,9 +3,20 @@ import React from "react";
 import { FiMusic, FiSliders } from "react-icons/fi";
 import { GiPianoKeys } from "react-icons/gi";
 import { MdLightbulb } from "react-icons/md";
+import dynamic from "next/dynamic";
+import { ErrorBoundary } from "../../../components/ErrorBoundary";
 
-// HandPoseCard is defined in page.tsx (standalone, outside DashboardPage)
-// and passed as a prop.
+const HandPoseCard = dynamic(
+  () => import("../../../components/HandPoseCard").then((mod) => mod.HandPoseCard),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="card" style={{ padding: "20px", display: "flex", justifyContent: "center" }}>
+        <div className="skeleton" style={{ width: "100%", height: "80px", borderRadius: "8px" }} />
+      </div>
+    ),
+  }
+);
 
 interface PitchState {
   note: string;
@@ -24,7 +35,6 @@ interface FreePracticeSectionProps {
   user: any;
   instruments: any[];
   selectedInstrument: number | null;
-  HandPoseCard: React.ComponentType<{ instrumentName: string; pitch: any }>;
 }
 
 export const FreePracticeSection = ({
@@ -32,7 +42,6 @@ export const FreePracticeSection = ({
   user,
   instruments,
   selectedInstrument,
-  HandPoseCard,
 }: FreePracticeSectionProps) => {
   const ALL_NOTES = [
     "Do",
@@ -521,7 +530,9 @@ export const FreePracticeSection = ({
           </div>
 
           {/* Hand pose detection */}
-          <HandPoseCard instrumentName={instrumentName} pitch={pitch} />
+          <ErrorBoundary fallbackMessage="Fallo al iniciar el analizador de postura (MediaPipe).">
+            <HandPoseCard instrumentName={instrumentName} pitch={pitch} />
+          </ErrorBoundary>
         </div>
       </div>
     </div>

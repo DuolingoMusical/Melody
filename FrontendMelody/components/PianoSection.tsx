@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { useAudioSamples } from "../hooks/useAudioSamples";
 
 // ─── Piano note data ────────────────────────────────────────────────────────
 type PianoKey = {
@@ -45,7 +46,7 @@ const LEARN_MELODIES: { name: string; notes: string[] }[] = [
 ];
 
 export function PianoSection() {
-  const audioCtxRef = React.useRef<AudioContext | null>(null);
+  const { playPianoNote, prewarmPiano } = useAudioSamples();
   const [pressed,    setPressed]    = React.useState<Set<string>>(new Set());
   const [lastNote,   setLastNote]   = React.useState<string>("");
   const [totalHits,  setTotalHits]  = React.useState(0);
@@ -54,59 +55,12 @@ export function PianoSection() {
   const [stepIdx,    setStepIdx]    = React.useState(0);
   const [correct,    setCorrect]    = React.useState(0);
 
-  function getCtx() {
-    if (!audioCtxRef.current || audioCtxRef.current.state === "closed")
-      audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
-    return audioCtxRef.current;
-  }
+  // Precalienta los samples del piano al montar (síntesis offline en segundo plano)
+  React.useEffect(() => { prewarmPiano(); }, [prewarmPiano]);
 
   const playNote = React.useCallback((key: PianoKey) => {
-    try {
-      const ctx = getCtx();
-      const t = ctx.currentTime;
-      const f = key.freq;
-
-      // 3 oscillators for a richer piano tone
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const osc3 = ctx.createOscillator();
-      osc1.type = "triangle"; osc1.frequency.value = f;
-      osc2.type = "sine";     osc2.frequency.value = f * 2;
-      osc3.type = "sine";     osc3.frequency.value = f * 4;
-
-      const g1 = ctx.createGain();
-      const g2 = ctx.createGain();
-      const g3 = ctx.createGain();
-
-      // ADSR: fast attack, natural piano decay
-      g1.gain.setValueAtTime(0, t);
-      g1.gain.linearRampToValueAtTime(0.65, t + 0.008);
-      g1.gain.exponentialRampToValueAtTime(0.22, t + 0.3);
-      g1.gain.exponentialRampToValueAtTime(0.001, t + 2.8);
-
-      g2.gain.setValueAtTime(0, t);
-      g2.gain.linearRampToValueAtTime(0.18, t + 0.008);
-      g2.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
-
-      g3.gain.setValueAtTime(0, t);
-      g3.gain.linearRampToValueAtTime(0.06, t + 0.008);
-      g3.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -20; comp.ratio.value = 12;
-      comp.attack.value = 0.003; comp.release.value = 0.25;
-
-      osc1.connect(g1); g1.connect(comp);
-      osc2.connect(g2); g2.connect(comp);
-      osc3.connect(g3); g3.connect(comp);
-      comp.connect(ctx.destination);
-
-      [osc1, osc2, osc3].forEach(o => o.start(t));
-      osc1.stop(t + 3.0);
-      osc2.stop(t + 1.0);
-      osc3.stop(t + 0.5);
-    } catch { /* audio ctx unavailable */ }
+    // Usa síntesis multi-armónica pre-renderizada a AudioBuffer (baja latencia)
+    playPianoNote(key.note);
 
     setPressed(p => { const n = new Set(p); n.add(key.note); return n; });
     setTimeout(() => setPressed(p => { const n = new Set(p); n.delete(key.note); return n; }), 300);
@@ -125,7 +79,7 @@ export function PianoSection() {
         });
       }
     }
-  }, [mode, melodyIdx, stepIdx]);
+  }, [mode, melodyIdx, stepIdx, playPianoNote]);
 
   // Keyboard support
   React.useEffect(() => {
@@ -208,13 +162,18 @@ export function PianoSection() {
       <div className="card" style={{ padding: "20px", background: "linear-gradient(180deg,#1a1a2e,#0f0f1a)", border: "1px solid rgba(124,58,237,0.3)", overflowX: "auto" }}>
         <div style={{ position: "relative", width: "560px", height: "160px", userSelect: "none", margin: "0 auto" }}>
 
-          {/* White keys */}
+          {/* White keys — touch support with preventDefault to remove 300ms delay */}
           {whiteKeys.map(k => {
             const isPressed = pressed.has(k.note);
             const isNext = mode === "learn" && k.note === nextNote;
             return (
               <div key={k.note}
+                role="button"
+                aria-label={`Tecla de piano ${k.note}`}
+                tabIndex={0}
+                onKeyDown={(e) => { if(e.key === "Enter" || e.key === " ") { e.preventDefault(); playNote(k); } }}
                 onMouseDown={() => playNote(k)}
+                onTouchStart={(e) => { e.preventDefault(); playNote(k); }}
                 style={{
                   position: "absolute",
                   left: `${k.whiteIdx! * 40}px`,
@@ -231,6 +190,7 @@ export function PianoSection() {
                   alignItems: "center", justifyContent: "flex-end",
                   paddingBottom: "10px",
                   zIndex: 1,
+                  touchAction: "none",
                   transition: "background 0.06s",
                   boxShadow: isPressed ? "0 0 20px rgba(124,58,237,0.6)" : isNext ? "0 0 12px rgba(16,185,129,0.5)" : "2px 4px 6px rgba(0,0,0,0.3)",
                 }}>
@@ -240,13 +200,18 @@ export function PianoSection() {
             );
           })}
 
-          {/* Black keys */}
+          {/* Black keys — touch support */}
           {blackKeys.map(k => {
             const isPressed = pressed.has(k.note);
             const isNext = mode === "learn" && k.note === nextNote;
             return (
               <div key={k.note}
+                role="button"
+                aria-label={`Tecla de piano negra ${k.note}`}
+                tabIndex={0}
+                onKeyDown={(e) => { if(e.key === "Enter" || e.key === " ") { e.preventDefault(); playNote(k); } }}
                 onMouseDown={() => playNote(k)}
+                onTouchStart={(e) => { e.preventDefault(); playNote(k); }}
                 style={{
                   position: "absolute",
                   left: `${k.leftPx}px`,
@@ -259,6 +224,7 @@ export function PianoSection() {
                   borderRadius: "0 0 5px 5px",
                   cursor: "pointer",
                   zIndex: 2,
+                  touchAction: "none",
                   transition: "background 0.06s",
                   boxShadow: isPressed ? "0 0 16px rgba(124,58,237,0.8)" : "2px 4px 4px rgba(0,0,0,0.5)",
                   display: "flex", flexDirection: "column",

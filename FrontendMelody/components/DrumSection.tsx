@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { DrumHighway } from "./DrumHighway";
+import { useAudioSamples } from "../hooks/useAudioSamples";
 
 // ── Drum Trainer — synthesized sounds via Web Audio API ─────────────────
 export type DrumId = "kick"|"snare"|"hihat_c"|"hihat_o"|"tom1"|"tom2"|"crash";
@@ -46,7 +47,7 @@ export const DRUM_PATTERNS: { name: string; bpm: number; steps: (DrumId|null)[][
 ];
 
 export function DrumSection() {
-  const audioCtxRef = React.useRef<AudioContext | null>(null);
+  const { playDrumSample, prewarmDrums } = useAudioSamples();
   const [hitFlash,   setHitFlash]   = React.useState<DrumId | null>(null);
   const [hits,       setHits]       = React.useState(0);
   const [mode,       setMode]       = React.useState<"free"|"sequencer"|"highway">("free");
@@ -55,80 +56,16 @@ export function DrumSection() {
   const [step,       setStep]       = React.useState(-1);
   const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
 
-  function getCtx() {
-    if (!audioCtxRef.current || audioCtxRef.current.state === "closed")
-      audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
-    return audioCtxRef.current;
-  }
+  // Precalienta todos los samples de batería al montar
+  React.useEffect(() => { prewarmDrums(); }, [prewarmDrums]);
 
   const playDrum = React.useCallback((id: DrumId) => {
-    try {
-      const ctx = getCtx();
-      const t = ctx.currentTime;
-
-      if (id === "kick") {
-        const osc = ctx.createOscillator(); const g = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(160, t);
-        osc.frequency.exponentialRampToValueAtTime(40, t + 0.28);
-        g.gain.setValueAtTime(1.0, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.45);
-
-      } else if (id === "snare") {
-        const nb = ctx.createBuffer(1, ctx.sampleRate * 0.18, ctx.sampleRate);
-        const nd = nb.getChannelData(0);
-        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-        const ns = ctx.createBufferSource(); ns.buffer = nb;
-        const hpf = ctx.createBiquadFilter(); hpf.type = "highpass"; hpf.frequency.value = 1200;
-        const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.85, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-        ns.connect(hpf); hpf.connect(ng); ng.connect(ctx.destination);
-        ns.start(t); ns.stop(t + 0.18);
-        const o2 = ctx.createOscillator(); const g2 = ctx.createGain();
-        o2.frequency.value = 190;
-        g2.gain.setValueAtTime(0.6, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-        o2.connect(g2); g2.connect(ctx.destination); o2.start(t); o2.stop(t + 0.08);
-
-      } else if (id === "hihat_c" || id === "hihat_o") {
-        const dur = id === "hihat_o" ? 0.28 : 0.06;
-        const nb = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
-        const nd = nb.getChannelData(0);
-        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-        const ns = ctx.createBufferSource(); ns.buffer = nb;
-        const bpf = ctx.createBiquadFilter(); bpf.type = "bandpass"; bpf.frequency.value = 9000; bpf.Q.value = 1;
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        ns.connect(bpf); bpf.connect(g); g.connect(ctx.destination);
-        ns.start(t); ns.stop(t + dur);
-
-      } else if (id === "tom1" || id === "tom2") {
-        const [sf, ef, dur] = id === "tom1" ? [130, 70, 0.30] : [90, 50, 0.35];
-        const osc = ctx.createOscillator(); const g = ctx.createGain();
-        osc.frequency.setValueAtTime(sf, t);
-        osc.frequency.exponentialRampToValueAtTime(ef, t + dur);
-        g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + dur);
-
-      } else if (id === "crash") {
-        const nb = ctx.createBuffer(1, ctx.sampleRate * 0.9, ctx.sampleRate);
-        const nd = nb.getChannelData(0);
-        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-        const ns = ctx.createBufferSource(); ns.buffer = nb;
-        const bpf = ctx.createBiquadFilter(); bpf.type = "bandpass"; bpf.frequency.value = 5500; bpf.Q.value = 0.4;
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.65, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
-        ns.connect(bpf); bpf.connect(g); g.connect(ctx.destination);
-        ns.start(t); ns.stop(t + 0.9);
-      }
-
-      setHitFlash(id);
-      setTimeout(() => setHitFlash(f => f === id ? null : f), 110);
-      setHits(n => n + 1);
-    } catch { /* audio ctx not available */ }
-  }, []);
+    // Usa síntesis pre-renderizada a AudioBuffer de alta calidad (sin jank en runtime)
+    playDrumSample(id);
+    setHitFlash(id);
+    setTimeout(() => setHitFlash(f => f === id ? null : f), 110);
+    setHits(n => n + 1);
+  }, [playDrumSample]);
 
   // Keyboard shortcuts
   React.useEffect(() => {
@@ -139,6 +76,7 @@ export function DrumSection() {
     const handler = (ev: KeyboardEvent) => {
       if (mode === "highway") return; // DrumHighway tiene su propio listener de teclado
       if (ev.repeat || (ev.target as HTMLElement)?.tagName === "INPUT") return;
+      if (ev.key === " " && (ev.target as HTMLElement)?.tagName === "BUTTON") return;
       const d = map[ev.key.toLowerCase()];
       if (d) { ev.preventDefault(); playDrum(d); }
     };
@@ -198,16 +136,19 @@ export function DrumSection() {
         {/* Top row: crash / hihats */}
         <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "10px" }}>
           {DRUM_PADS.slice(0, 3).map(pad => (
-            <button key={pad.id} onClick={() => playDrum(pad.id)} style={{
-              width: "96px", height: "58px", cursor: "pointer", fontWeight: 700, fontSize: "0.72rem",
-              background: hitFlash === pad.id ? pad.color : `${pad.color}22`,
-              border: `2px solid ${pad.color}`, borderRadius: "var(--radius-sm)",
-              color: hitFlash === pad.id ? "#fff" : pad.color,
-              transition: "all 0.08s",
-              transform: hitFlash === pad.id ? "scale(0.91)" : "scale(1)",
-              boxShadow: hitFlash === pad.id ? `0 0 18px ${pad.color}88` : "",
-              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1px",
-            }}>
+            <button key={pad.id}
+              onClick={() => playDrum(pad.id)}
+              onTouchStart={(e) => { e.preventDefault(); playDrum(pad.id); }}
+              style={{
+                width: "96px", height: "58px", cursor: "pointer", fontWeight: 700, fontSize: "0.72rem",
+                background: hitFlash === pad.id ? pad.color : `${pad.color}22`,
+                border: `2px solid ${pad.color}`, borderRadius: "var(--radius-sm)",
+                color: hitFlash === pad.id ? "#fff" : pad.color,
+                transition: "all 0.08s", touchAction: "none",
+                transform: hitFlash === pad.id ? "scale(0.91)" : "scale(1)",
+                boxShadow: hitFlash === pad.id ? `0 0 18px ${pad.color}88` : "",
+                display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1px",
+              }}>
               <span style={{ fontSize: "1rem" }}>{pad.emoji}</span>
               <span>{pad.label}</span>
               <span style={{ fontSize: "0.55rem", opacity: 0.6 }}>[{pad.key}]</span>
@@ -218,16 +159,19 @@ export function DrumSection() {
         {/* Mid row: toms + snare */}
         <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "10px" }}>
           {DRUM_PADS.slice(3, 6).map(pad => (
-            <button key={pad.id} onClick={() => playDrum(pad.id)} style={{
-              width: "96px", height: "74px", cursor: "pointer", fontWeight: 700, fontSize: "0.75rem",
-              background: hitFlash === pad.id ? pad.color : `${pad.color}22`,
-              border: `2px solid ${pad.color}`, borderRadius: "var(--radius-sm)",
-              color: hitFlash === pad.id ? "#fff" : pad.color,
-              transition: "all 0.08s",
-              transform: hitFlash === pad.id ? "scale(0.91)" : "scale(1)",
-              boxShadow: hitFlash === pad.id ? `0 0 18px ${pad.color}88` : "",
-              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px",
-            }}>
+            <button key={pad.id}
+              onClick={() => playDrum(pad.id)}
+              onTouchStart={(e) => { e.preventDefault(); playDrum(pad.id); }}
+              style={{
+                width: "96px", height: "74px", cursor: "pointer", fontWeight: 700, fontSize: "0.75rem",
+                background: hitFlash === pad.id ? pad.color : `${pad.color}22`,
+                border: `2px solid ${pad.color}`, borderRadius: "var(--radius-sm)",
+                color: hitFlash === pad.id ? "#fff" : pad.color,
+                transition: "all 0.08s", touchAction: "none",
+                transform: hitFlash === pad.id ? "scale(0.91)" : "scale(1)",
+                boxShadow: hitFlash === pad.id ? `0 0 18px ${pad.color}88` : "",
+                display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px",
+              }}>
               <span style={{ fontSize: "1.2rem" }}>{pad.emoji}</span>
               <span>{pad.label}</span>
               <span style={{ fontSize: "0.6rem", opacity: 0.6 }}>[{pad.key}]</span>
@@ -237,16 +181,19 @@ export function DrumSection() {
 
         {/* Bottom: kick (wide) */}
         <div style={{ display: "flex", justifyContent: "center" }}>
-          <button onClick={() => playDrum("kick")} style={{
-            width: "308px", height: "70px", cursor: "pointer", fontWeight: 800, fontSize: "1rem",
-            background: hitFlash === "kick" ? "#7c3aed" : "rgba(124,58,237,0.18)",
-            border: "2px solid #7c3aed", borderRadius: "var(--radius-sm)",
-            color: hitFlash === "kick" ? "#fff" : "#a78bfa",
-            transition: "all 0.08s",
-            transform: hitFlash === "kick" ? "scale(0.95)" : "scale(1)",
-            boxShadow: hitFlash === "kick" ? "0 0 28px rgba(124,58,237,0.65)" : "",
-            display: "flex", alignItems: "center", justifyContent: "center", gap: "12px",
-          }}>
+          <button
+            onClick={() => playDrum("kick")}
+            onTouchStart={(e) => { e.preventDefault(); playDrum("kick"); }}
+            style={{
+              width: "308px", height: "70px", cursor: "pointer", fontWeight: 800, fontSize: "1rem",
+              background: hitFlash === "kick" ? "#7c3aed" : "rgba(124,58,237,0.18)",
+              border: "2px solid #7c3aed", borderRadius: "var(--radius-sm)",
+              color: hitFlash === "kick" ? "#fff" : "#a78bfa",
+              transition: "all 0.08s", touchAction: "none",
+              transform: hitFlash === "kick" ? "scale(0.95)" : "scale(1)",
+              boxShadow: hitFlash === "kick" ? "0 0 28px rgba(124,58,237,0.65)" : "",
+              display: "flex", alignItems: "center", justifyContent: "center", gap: "12px",
+            }}>
             {"\uD83E\uDD41"} Bombo <span style={{ fontSize: "0.65rem", opacity: 0.6 }}>[SPACE]</span>
           </button>
         </div>

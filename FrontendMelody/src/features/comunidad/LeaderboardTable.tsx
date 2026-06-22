@@ -11,8 +11,10 @@ export function LeaderboardTable({
 }) {
   if (isLoading) {
     return (
-      <div className="card" style={{ padding: "2rem", textAlign: "center", color: "var(--text-secondary)" }}>
-        Cargando ranking...
+      <div className="card flex-col gap-sm" style={{ padding: "24px" }}>
+        {[0, 1, 2, 3, 4].map(i => (
+          <div key={i} className="skeleton" style={{ width: "100%", height: "48px", borderRadius: "8px" }} />
+        ))}
       </div>
     );
   }

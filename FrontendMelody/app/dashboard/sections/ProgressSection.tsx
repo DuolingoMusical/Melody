@@ -24,7 +24,7 @@ import {
   BarChart,
   Bar,
 } from "recharts";
-import { progressAPI, apiFetch } from "../../../lib/api";
+import api, { progressAPI } from "../../../lib/api";
 
 interface ProgressSectionProps {
   stats: any;
@@ -48,10 +48,9 @@ const CertificatesGrid = ({
   const [certsLoading, setCertsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    apiFetch("/progress/certificates/")
-      .then((r) => r.json())
-      .then((data) => {
-        setCerts(Array.isArray(data) ? data : []);
+    api.get("/progress/certificates/")
+      .then((r) => {
+        setCerts(Array.isArray(r.data) ? r.data : []);
         setCertsLoading(false);
       })
       .catch(() => setCertsLoading(false));
@@ -59,17 +58,8 @@ const CertificatesGrid = ({
 
   const downloadCert = async (instrument: string, level: string) => {
     try {
-      const res = await apiFetch(
-        `/progress/certificate/?instrument=${encodeURIComponent(
-          instrument
-        )}&level=${level}`
-      );
-      if (!res.ok) {
-        const err = await res.json();
-        toast.error(err.detail || "No puedes descargar este certificado aun");
-        return;
-      }
-      const blob = await res.blob();
+      const res = await api.get(`/progress/certificate/?instrument=${encodeURIComponent(instrument)}&level=${level}`, { responseType: 'blob' });
+      const blob = new Blob([res.data]);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1018,11 +1008,9 @@ h1{font-size:2rem;color:#7c3aed;margin-bottom:4px}
                   }}
                   onClick={async () => {
                     try {
-                      const res = await apiFetch(
-                        "/progress/certificate/"
-                      );
-                      if (!res.ok) throw new Error();
-                      const blob = await res.blob();
+                      const res = await api.get("/progress/certificate/", { responseType: 'blob' });
+                      if (res.status !== 200) throw new Error();
+                      const blob = new Blob([res.data]);
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement("a");
                       a.href = url;

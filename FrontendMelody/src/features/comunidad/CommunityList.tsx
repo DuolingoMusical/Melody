@@ -12,11 +12,7 @@ export default function CommunityList({ communities, memberships, onJoin, loadin
     return (
       <div style={{ display: "grid", gap: "1rem", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
         {[1, 2, 3].map((i) => (
-          <div key={i} className="card" style={{ padding: "1.2rem", animation: "pulse 1.5s ease-in-out infinite" }}>
-            <div style={{ height: 20, width: "60%", background: "var(--bg-secondary)", borderRadius: 6, marginBottom: 8 }} />
-            <div style={{ height: 14, width: "90%", background: "var(--bg-secondary)", borderRadius: 6, marginBottom: 12 }} />
-            <div style={{ height: 32, width: "40%", background: "var(--bg-secondary)", borderRadius: 6 }} />
-          </div>
+          <div key={i} className="card skeleton" style={{ padding: "1.2rem", height: "140px" }} />
         ))}
       </div>
     );

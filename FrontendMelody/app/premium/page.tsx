@@ -3,22 +3,15 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import toast from "react-hot-toast";
-import { paymentsAPI } from "../../lib/api";
+import { authAPI } from "../../lib/api";
 import Icon from "@/components/Icon";
-
-const API = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api").replace(/\/$/, "");
-
-function authHeaders() {
-  return { Authorization: `Bearer ${Cookies.get("access_token")}`, "Content-Type": "application/json" };
-}
+import { useAuthStore } from "../../store/useAuthStore";
+import { usePremiumStatus, useProcessPayment } from "../../hooks/usePremium";
 
 export default function PremiumPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [premiumStatus, setPremiumStatus] = useState<any>(null);
-  const [user, setUser] = useState<any>(null);
+  const { user, setUser } = useAuthStore();
   const [showCheckout, setShowCheckout] = useState(false);
-  const [processing, setProcessing] = useState(false);
   const [success, setSuccess] = useState(false);
   const [txResult, setTxResult] = useState<any>(null);
 
@@ -28,15 +21,21 @@ export default function PremiumPage() {
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvc, setCardCvc] = useState("");
 
+  const { data: premiumStatus, isLoading: premiumLoading } = usePremiumStatus();
+  const processPaymentMutation = useProcessPayment();
+
   useEffect(() => {
     const token = Cookies.get("access_token");
     if (!token) { router.push("/login"); return; }
-    fetch(`${API}/auth/me/`, { headers: authHeaders() })
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(d => { setUser(d); setCardName(d.name || ""); })
-      .catch(() => router.push("/login"));
-    paymentsAPI.getStatus().then(r => setPremiumStatus(r.data)).catch(() => console.error("Error al verificar estado premium"));
-  }, [router]);
+    if (!user) {
+      authAPI.me()
+        .then(r => r.data)
+        .then(d => { setUser(d); setCardName(d.name || ""); })
+        .catch(() => router.push("/login"));
+    } else {
+      setCardName(user.name || "");
+    }
+  }, [router, user, setUser]);
 
   const formatCardNumber = (v: string) => {
     const digits = v.replace(/\D/g, "").slice(0, 16);
@@ -52,25 +51,20 @@ export default function PremiumPage() {
 
   const handlePay = async () => {
     if (!isFormValid) return;
-    setProcessing(true);
-    // Simulate processing delay
-    await new Promise(r => setTimeout(r, 2000));
     try {
       const last4 = cardNumber.replace(/\s/g, "").slice(-4);
-      const res = await paymentsAPI.processPayment({ card_last4: last4, card_name: cardName });
-      setTxResult(res.data);
+      const resData = await processPaymentMutation.mutateAsync({ card_last4: last4, card_name: cardName });
+      setTxResult(resData);
       setSuccess(true);
-      setPremiumStatus(res.data);
       toast.success("¡Pago procesado! Bienvenido a Premium.");
     } catch (e: any) {
       const detail = e?.response?.data?.detail;
       if (detail?.includes("Ya eres")) {
         toast.success(detail);
-        setPremiumStatus(e.response.data);
       } else {
         toast.error(detail || "Error al procesar el pago");
       }
-    } finally { setProcessing(false); }
+    }
   };
 
   const isPremium = premiumStatus?.is_premium;
@@ -97,10 +91,10 @@ export default function PremiumPage() {
   // ── Success screen ──
   if (success && txResult) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--bg-main)", color: "var(--text-primary)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div className="flex-center" style={{ minHeight: "100vh", background: "var(--bg-primary)", color: "var(--text-primary)" }}>
         <div style={{ textAlign: "center", maxWidth: "440px", padding: "48px 24px" }}>
           <div style={{ fontSize: "4rem", marginBottom: "16px" }}><Icon name="celebration" size={56} color="#a78bfa" /></div>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.8rem", marginBottom: "8px", color: "var(--accent-light)" }}>
+          <h1 className="font-display text-accent mb-2" style={{ fontSize: "1.8rem" }}>
             ¡Bienvenido a Premium!
           </h1>
           <p style={{ color: "var(--text-secondary)", marginBottom: "24px" }}>
@@ -136,8 +130,8 @@ export default function PremiumPage() {
   // ── Checkout form modal ──
   if (showCheckout && !isPremium) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--bg-main)", color: "var(--text-primary)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ width: "100%", maxWidth: "420px", padding: "24px" }}>
+      <div className="flex-center" style={{ minHeight: "100vh", background: "var(--bg-primary)", color: "var(--text-primary)" }}>
+        <div className="w-full" style={{ maxWidth: "420px", padding: "24px" }}>
           <div style={{ textAlign: "center", marginBottom: "24px" }}>
             <Icon name="card" size={32} color="#a78bfa" />
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", margin: "8px 0 4px" }}>Checkout</h2>
@@ -178,14 +172,19 @@ export default function PremiumPage() {
             </div>
 
             {/* Pay button */}
-            <button className="btn btn-primary" onClick={handlePay} disabled={!isFormValid || processing}
+            {!isFormValid && (
+              <p style={{ fontSize: "0.75rem", color: "var(--red)", textAlign: "center", marginBottom: "12px", marginTop: "-8px" }}>
+                * Por favor completa todos los campos correctamente
+              </p>
+            )}
+            <button className="btn btn-primary" onClick={handlePay} disabled={!isFormValid || processPaymentMutation.isPending}
               style={{
                 width: "100%", padding: "14px", fontSize: "1rem", fontWeight: 700,
                 background: isFormValid ? "linear-gradient(135deg, #7c3aed, #06b6d4)" : "rgba(124,58,237,0.3)",
                 border: "none", color: "#fff", borderRadius: "12px",
-                opacity: processing ? 0.7 : 1,
+                opacity: processPaymentMutation.isPending ? 0.7 : 1,
               }}>
-              {processing ? (
+              {processPaymentMutation.isPending ? (
                 <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
                   <span style={{ display: "inline-block", width: "16px", height: "16px", border: "2px solid rgba(255,255,255,0.3)", borderTopColor: "#fff", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
                   Procesando pago...
@@ -213,11 +212,11 @@ export default function PremiumPage() {
 
   // ── Main pricing page ──
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-main)", color: "var(--text-primary)" }}>
-      <nav style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 32px", borderBottom: "1px solid var(--border)" }}>
-        <a href="/dashboard" style={{ display: "flex", alignItems: "center", gap: "8px", textDecoration: "none", color: "var(--text-primary)" }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg-primary)", color: "var(--text-primary)" }}>
+      <nav className="flex-between" style={{ padding: "16px 32px", borderBottom: "1px solid var(--border)" }}>
+        <a href="/dashboard" className="flex items-center gap-sm" style={{ textDecoration: "none", color: "var(--text-primary)" }}>
           <Icon name="music-note" size={22} color="#a78bfa" />
-          <span style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", fontWeight: 700 }}>
+          <span className="font-display font-bold" style={{ fontSize: "1.1rem" }}>
             <span style={{ color: "var(--accent)" }}>Melody</span>Path
           </span>
         </a>
@@ -260,8 +259,14 @@ export default function PremiumPage() {
           </div>
         )}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
-          {/* Free */}
+        {premiumLoading ? (
+          <div className="grid-2 gap-md">
+            <div className="card skeleton" style={{ height: "400px" }} />
+            <div className="card skeleton" style={{ height: "400px" }} />
+          </div>
+        ) : (
+          <div className="grid-2 gap-md">
+            {/* Free */}
           <div className="card" style={{ padding: "28px 24px", borderRadius: "16px", border: "1px solid var(--border)" }}>
             <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "4px" }}>Gratis</h3>
             <div style={{ marginBottom: "20px" }}>
@@ -311,6 +316,7 @@ export default function PremiumPage() {
             )}
           </div>
         </div>
+        )}
       </div>
     </div>
   );

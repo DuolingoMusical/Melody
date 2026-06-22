@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// ── Note mapping ────────────────────────────────────────────
+// ── Note mapping ─────────────────────────────────────────────
 const NOTE_NAMES = ["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"];
 
 export function freqToNote(freq: number): { note: string; octave: number; cents: number } | null {
@@ -13,37 +13,105 @@ export function freqToNote(freq: number): { note: string; octave: number; cents:
   return { note, octave, cents };
 }
 
-// ── Pitch via FFT magnitude peak (fast, works for voice & instruments) ──
-function detectFrequency(analyser: AnalyserNode, sampleRate: number): number {
-  const freqData = new Uint8Array(analyser.frequencyBinCount);
-  analyser.getByteFrequencyData(freqData);
+// ── YIN Pitch Detection Algorithm ───────────────────────────
+// YIN (de Cheveigne & Kawahara, 2002) es mucho más preciso que la
+// detección por pico FFT para voz e instrumentos con armónicos
+// complejos. Elimina casi por completo los errores de octava.
+//
+// 1) Función de diferencia cuadrática  d(τ)
+// 2) Función de diferencia normalizada (CMNDF)
+// 3) Umbral absoluto: primer τ < threshold
+// 4) Interpolación parabólica para precisión sub-sample
+//
+// Optimizaciones: procesamos solo los primeros `bufferSize` muestras
+// y limitamos el rango τ al equivalente de 60–2500 Hz.
 
-  const binHz  = (sampleRate / 2) / analyser.frequencyBinCount;
-  const minBin = Math.max(1, Math.floor(70  / binHz));
-  const maxBin = Math.min(freqData.length - 1, Math.ceil(1400 / binHz));
+const YIN_THRESHOLD = 0.12;  // Umbral de confianza (más bajo = más estricto)
 
-  let maxVal = 0, maxIdx = minBin;
-  for (let i = minBin; i <= maxBin; i++) {
-    if (freqData[i] > maxVal) { maxVal = freqData[i]; maxIdx = i; }
+function detectYIN(timeDomainData: Float32Array, sampleRate: number): number {
+  const N      = timeDomainData.length;
+  // Limitar rango de periodo τ a frecuencias musicales relevantes
+  const tauMin = Math.floor(sampleRate / 2500); // ~2500 Hz máximo
+  const tauMax = Math.min(Math.floor(sampleRate / 60), Math.floor(N / 2) - 1); // ~60 Hz mínimo
+
+  if (tauMax <= tauMin) return -1;
+
+  // ── Paso 1: Función de diferencia cuadrática (optimizada) ──
+  // d(τ) = Σ_{j=0}^{W-τ} (x(j) - x(j+τ))²
+  // Usamos la forma expandida: d(τ) = r(0) + r(τ,τ) - 2·r(0,τ)
+  // donde r(τ1,τ2) = Σ x(j+τ1)·x(j+τ2)
+  const diff = new Float32Array(tauMax + 1);
+  diff[0] = 1;
+
+  // Autocorrelación acumulada usando ventana deslizante
+  let runSum = 0;
+  for (let j = 0; j < tauMax; j++) {
+    const v = timeDomainData[j];
+    runSum += v * v;
   }
 
-  // Too quiet — ignore noise
-  if (maxVal < 35) return -1;
+  for (let tau = 1; tau <= tauMax; tau++) {
+    let d = 0;
+    for (let j = 0; j < tauMax; j++) {
+      const delta = timeDomainData[j] - timeDomainData[j + tau];
+      d += delta * delta;
+    }
+    diff[tau] = d;
+  }
 
-  // Parabolic interpolation for sub-bin precision
-  const y1 = freqData[maxIdx - 1] ?? 0;
-  const y2 = freqData[maxIdx];
-  const y3 = freqData[maxIdx + 1] ?? 0;
-  const denom = y1 - 2 * y2 + y3;
-  const delta = denom !== 0 ? (0.5 * (y1 - y3)) / denom : 0;
-  return (maxIdx + delta) * binHz;
+  // ── Paso 2: CMNDF — Cumulative Mean Normalized Difference ──
+  // Elimina sesgo del estimador hacia τ pequeños
+  let cumulativeSum = 0;
+  const cmndf = new Float32Array(tauMax + 1);
+  cmndf[0] = 1;
+  for (let tau = 1; tau <= tauMax; tau++) {
+    cumulativeSum += diff[tau];
+    cmndf[tau] = cumulativeSum > 0 ? diff[tau] * tau / cumulativeSum : 0;
+  }
+
+  // ── Paso 3: Umbral absoluto ────────────────────────────────
+  // Encontrar primer τ donde CMNDF < threshold (mínimo local)
+  let bestTau = -1;
+  for (let tau = tauMin; tau <= tauMax; tau++) {
+    if (cmndf[tau] < YIN_THRESHOLD) {
+      // Buscar el mínimo real en esta zona
+      while (tau + 1 <= tauMax && cmndf[tau + 1] < cmndf[tau]) {
+        tau++;
+      }
+      bestTau = tau;
+      break;
+    }
+  }
+
+  // Fallback: mínimo global si no se encontró nada bajo el umbral
+  if (bestTau === -1) {
+    let minVal = Infinity;
+    for (let tau = tauMin; tau <= tauMax; tau++) {
+      if (cmndf[tau] < minVal) { minVal = cmndf[tau]; bestTau = tau; }
+    }
+    // Si el mínimo global sigue siendo alto, no hay pitch claro
+    if (minVal > 0.35) return -1;
+  }
+
+  // ── Paso 4: Interpolación parabólica (precisión sub-sample) ──
+  if (bestTau > 0 && bestTau < tauMax) {
+    const y1 = cmndf[bestTau - 1];
+    const y2 = cmndf[bestTau];
+    const y3 = cmndf[bestTau + 1];
+    const denom = y1 - 2 * y2 + y3;
+    const delta = denom !== 0 ? 0.5 * (y1 - y3) / denom : 0;
+    bestTau = bestTau - delta;
+  }
+
+  return sampleRate / bestTau;
 }
 
-// ── How often to push updates to React state (ms).
-//    rAF still runs at 60 fps for accuracy; React only re-renders ~12×/sec.
+// ── Throttle: cuánto esperar entre actualizaciones de estado (ms) ──
+// rAF sigue corriendo a ~60fps para análisis de audio;
+// React solo se re-renderiza cada ~80ms.
 const STATE_UPDATE_INTERVAL_MS = 80;
 
-// ── Hook ────────────────────────────────────────────────────
+// ── Hook público ──────────────────────────────────────────────
 export interface PitchState {
   note: string;        // e.g. "La"
   octave: number;      // e.g. 4
@@ -70,7 +138,7 @@ export function usePitchDetector(): PitchState {
   const streamRef   = useRef<MediaStream  | null>(null);
   const rafRef      = useRef<number       | null>(null);
 
-  // Throttle: track last time we pushed to React state
+  // Throttle state updates
   const lastUpdateRef  = useRef(0);
   // Track previous values to avoid no-op setState calls
   const prevNoteRef    = useRef("");
@@ -98,35 +166,41 @@ export function usePitchDetector(): PitchState {
       const ctx = new AudioContext();
       ctxRef.current = ctx;
 
+      // YIN trabaja en el dominio del tiempo — usamos buffer más grande
+      // para mayor resolución en frecuencias bajas (guitarra, bajo, voz)
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 4096;        // high frequency resolution
-      analyser.smoothingTimeConstant = 0.8;
+      analyser.fftSize = 4096;
+      analyser.smoothingTimeConstant = 0.0; // Sin suavizado — YIN es estable solo
       analyserRef.current = analyser;
 
       ctx.createMediaStreamSource(stream).connect(analyser);
       setIsListening(true);
 
-      // Loudness buffer for volume meter
-      const timeDom = new Uint8Array(analyser.fftSize);
+      // Buffer reutilizable para el dominio del tiempo (evita GC)
+      const timeDom     = new Float32Array(analyser.fftSize);
+      const timeDomByte = new Uint8Array(analyser.fftSize); // para volumen RMS
 
       const loop = () => {
-        // ── Audio analysis always runs at full ~60fps ──────────────
-        const freq = detectFrequency(analyser, ctx.sampleRate);
+        // ── Análisis de audio a ~60fps ──────────────────────────
+        analyser.getFloatTimeDomainData(timeDom);
 
-        analyser.getByteTimeDomainData(timeDom);
+        // Volumen RMS
+        analyser.getByteTimeDomainData(timeDomByte);
         let sum = 0;
-        for (let i = 0; i < timeDom.length; i++) {
-          const v = (timeDom[i] - 128) / 128;
+        for (let i = 0; i < timeDomByte.length; i++) {
+          const v = (timeDomByte[i] - 128) / 128;
           sum += v * v;
         }
-        const vol = Math.round(Math.sqrt(sum / timeDom.length) * 255);
+        const vol = Math.round(Math.sqrt(sum / timeDomByte.length) * 255);
 
-        // ── Throttle: push to React state at most every 80ms ──────
+        // Detección de pitch con YIN
+        const freq = detectYIN(timeDom, ctx.sampleRate);
+
+        // ── Throttle: actualizar estado React cada 80ms ─────────
         const now = performance.now();
         if (now - lastUpdateRef.current >= STATE_UPDATE_INTERVAL_MS) {
           lastUpdateRef.current = now;
 
-          // Volume — skip tiny fluctuations (±3 threshold)
           if (Math.abs(vol - prevVolumeRef.current) > 3) {
             prevVolumeRef.current = vol;
             setVolume(vol);
@@ -154,7 +228,6 @@ export function usePitchDetector(): PitchState {
               }
             }
           } else if (prevFreqRef.current !== 0) {
-            // Signal lost — reset note display
             prevFreqRef.current = 0;
             prevNoteRef.current = "";
             setFrequency(0);
@@ -166,8 +239,9 @@ export function usePitchDetector(): PitchState {
       };
       rafRef.current = requestAnimationFrame(loop);
 
-    } catch (e: any) {
-      const msg = e?.name === "NotAllowedError"
+    } catch (e: unknown) {
+      const err = e as { name?: string };
+      const msg = err?.name === "NotAllowedError"
         ? "Permiso de micrófono denegado. Habilítalo en el navegador."
         : "No se pudo acceder al micrófono.";
       setError(msg);

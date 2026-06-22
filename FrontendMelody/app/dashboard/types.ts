@@ -37,7 +37,7 @@ export interface User {
   email: string;
   role: string;
   instrument: number | null;
-  level: string;
+  level: number;
   xp: number;
   xp_next: number;
   streak: number;
@@ -47,8 +47,8 @@ export interface User {
   avatar_initial: string;
   instrument_name: string | null;
   instrument_emoji: string | null;
-  bio: string;
-  date_joined: string;
+  bio?: string;
+  date_joined?: string;
 }
 
 export interface QuizResult {

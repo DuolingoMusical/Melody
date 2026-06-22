@@ -2,6 +2,7 @@
 import React from "react";
 import { FiSliders, FiStar, FiArrowRight, FiRefreshCw } from "react-icons/fi";
 import Icon from "../../../components/Icon";
+import { ErrorBoundary } from "../../../components/ErrorBoundary";
 
 // TutorChatBox lives in page.tsx (standalone, outside DashboardPage)
 // and is passed in as a prop so we can render it here.
@@ -407,7 +408,9 @@ export const AiLessonsSection = ({
             )}
           </div>
 
-          <TutorChatBox />
+          <ErrorBoundary fallbackMessage="El tutor IA de chat no pudo cargarse.">
+            <TutorChatBox />
+          </ErrorBoundary>
         </>
       )}
     </div>

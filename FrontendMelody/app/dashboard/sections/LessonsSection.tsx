@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Image from "next/image";
 import toast from "react-hot-toast";
 import {
   FiBook,
@@ -156,14 +157,11 @@ export const LessonsSection = ({
                 }}
               >
                 {!videoLoaded && thumbUrl && (
-                  <img
+                  <Image
                     src={thumbUrl}
                     alt={activeLesson.title}
+                    fill
                     style={{
-                      position: "absolute",
-                      inset: 0,
-                      width: "100%",
-                      height: "100%",
                       objectFit: "cover",
                       opacity: 0.6,
                     }}
@@ -529,12 +527,11 @@ export const LessonsSection = ({
                           background: "#000",
                         }}
                       >
-                        <img
+                        <Image
                           src={thumb}
                           alt={l.title}
+                          fill
                           style={{
-                            width: "100%",
-                            height: "100%",
                             objectFit: "cover",
                             opacity: 0.85,
                             transition: "opacity 0.2s",

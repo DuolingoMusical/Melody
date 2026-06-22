@@ -87,6 +87,8 @@ export const lessonsAPI = {
 
 // ── Evaluations / Assessment (adaptive AI) ───────────
 export const assessmentAPI = {
+  getInitial: () => api.get("/assessment/initial/"),
+  submitInitial: (answers: object[]) => api.post("/assessment/initial/submit/", { answers }),
   startAdaptive: (instrumentId: number) =>
     api.post("/assessment/initial/start/", { instrument: instrumentId }),
   answerAdaptive: (sessionId: number, answer: string) =>
@@ -124,6 +126,7 @@ export const gamificationAPI = {
   getBadges: () => api.get("/badges/"),
   getUserBadges: () => api.get("/badges/user/"),
   getRanking: () => api.get("/ranking/"),
+  getRankingHistory: () => api.get("/ranking/history/"),
 };
 
 // ── Payments / Premium ───────────────────────────────
@@ -135,16 +138,16 @@ export const paymentsAPI = {
 
 // ── AI Analysis ───────────────────────────────────────
 export const aiAPI = {
-  analyzePerformance: (data: object) => api.post("/ai/analyze/", data),
+  analyzePerformance: (data: object) => api.post("/ai/analyze-performance/", data),
   getRecommendations: () => api.get("/ai/recommendations/"),
-  submitAudio: (formData: FormData) =>
-    api.post("/ai/audio/", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    }),
+  submitAudio: (formData: FormData) => api.post("/ai/analyze-audio/", formData, { headers: { "Content-Type": "multipart/form-data" } }),
+  getPersonalizedLessons: (recent: string = "") => api.get(recent ? `/ai/personalized-lessons/?recent=${recent}` : "/ai/personalized-lessons/"),
+  sendLessonFeedback: (lessonId: number, feedbackType: string) => api.post("/ai/lesson-feedback/", { lesson: lessonId, feedback_type: feedbackType }),
 };
 
 // ── Community ─────────────────────────────────────────
 export const communityAPI = {
+  shareAchievement: (data: object) => api.post("/community/achievements/share/", data),
   list: () => api.get("/community/"),
   get: (id: number) => api.get(`/community/${id}/`),
   join: (id: number) => api.post(`/community/${id}/join/`),
@@ -167,27 +170,23 @@ export const adminAPI = {
   getPlatformStats: () => api.get("/admin-panel/platform-stats/"),
 };
 
-// ── Raw fetch with auth (for pages that don't use axios) ──
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api").replace(/\/$/, "");
-
-function authHeaders(): Record<string, string> {
-  const token = Cookies.get("access_token");
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  return headers;
-}
-
 export async function apiFetch(path: string, opts: RequestInit = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...opts,
-    headers: { ...authHeaders(), ...(opts.headers as Record<string, string> || {}) },
-  });
-  if (res.status === 401) {
-    Cookies.remove("access_token");
-    Cookies.remove("refresh_token");
-    window.location.href = "/login";
+  try {
+    const method = opts.method ? opts.method.toLowerCase() : "get";
+    const data = opts.body ? JSON.parse(opts.body as string) : undefined;
+    const res = await api.request({ url: path, method, data });
+    return {
+      ok: true,
+      status: res.status,
+      json: async () => res.data
+    };
+  } catch (error: any) {
+    return {
+      ok: false,
+      status: error.response?.status || 500,
+      json: async () => error.response?.data || { detail: "Error" }
+    };
   }
-  return res;
 }
 
 export default api;

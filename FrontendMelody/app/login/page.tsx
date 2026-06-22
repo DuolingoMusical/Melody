@@ -27,6 +27,13 @@ export default function LoginPage() {
   // Recovery
   const [recEmail, setRecEmail] = useState("");
 
+  // Errors
+  const [loginErrors, setLoginErrors] = useState<{email?: string, pw?: string}>({});
+  const [regErrors, setRegErrors] = useState<{name?: string, email?: string, pw?: string, confirm?: string}>({});
+  const [recError, setRecError] = useState<string>("");
+
+  const ErrorMsg = ({ msg }: { msg?: string }) => msg ? <span style={{ color: "var(--red)", fontSize: "0.75rem", marginTop: "4px" }}>{msg}</span> : null;
+
   // Google Auth
   const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
   const googleBtnRef = useRef<HTMLDivElement>(null);
@@ -75,7 +82,11 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!loginEmail || !loginPw) { toast.error("Completa todos los campos"); return; }
+    const errs: any = {};
+    if (!loginEmail) errs.email = "Ingresa tu correo";
+    if (!loginPw) errs.pw = "Ingresa tu contraseña";
+    if (Object.keys(errs).length > 0) { setLoginErrors(errs); return; }
+    setLoginErrors({});
     setLoading(true);
     try {
       const res = await authAPI.login(loginEmail, loginPw);
@@ -93,9 +104,15 @@ export default function LoginPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!regName || !regEmail || !regPw || !regConfirm) { toast.error("Completa todos los campos"); return; }
-    if (regPw.length < 8) { toast.error("La contraseña debe tener al menos 8 caracteres"); return; }
-    if (regPw !== regConfirm) { toast.error("Las contraseñas no coinciden"); return; }
+    const errs: any = {};
+    if (!regName) errs.name = "Ingresa tu nombre";
+    if (!regEmail) errs.email = "Ingresa tu correo";
+    else if (!/\S+@\S+\.\S+/.test(regEmail)) errs.email = "Correo inválido";
+    if (!regPw) errs.pw = "Crea una contraseña";
+    else if (regPw.length < 8) errs.pw = "Mínimo 8 caracteres";
+    if (regPw !== regConfirm) errs.confirm = "Las contraseñas no coinciden";
+    if (Object.keys(errs).length > 0) { setRegErrors(errs); return; }
+    setRegErrors({});
     setLoading(true);
     try {
       const { data } = await authAPI.register({ name: regName, email: regEmail, password: regPw });
@@ -111,7 +128,8 @@ export default function LoginPage() {
 
   const handleRecovery = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!recEmail) { toast.error("Ingresa tu correo"); return; }
+    if (!recEmail) { setRecError("Ingresa tu correo"); return; }
+    setRecError("");
     setLoading(true);
     try {
       await authAPI.recoverPassword(recEmail);
@@ -126,9 +144,9 @@ export default function LoginPage() {
   return (
     <>
     {GOOGLE_CLIENT_ID && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />}
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", minHeight: "100vh" }}>
+    <div className="grid-2" style={{ minHeight: "100vh" }}>
       {/* Hero */}
-      <div style={{ background: "linear-gradient(145deg,#0d0d18,#1a0a3a,#0a1a2e)", padding: "60px", display: "flex", flexDirection: "column", justifyContent: "center", position: "relative", overflow: "hidden" }}>
+      <div className="flex-col" style={{ background: "linear-gradient(145deg,#0d0d18,#1a0a3a,#0a1a2e)", padding: "60px", justifyContent: "center", position: "relative", overflow: "hidden", display: "flex" }}>
         <div style={{ position: "absolute", top: "-150px", right: "-150px", width: "400px", height: "400px", borderRadius: "50%", background: "radial-gradient(circle,rgba(124,58,237,0.25),transparent 70%)" }} />
         <div style={{ position: "absolute", bottom: "-100px", left: "-100px", width: "350px", height: "350px", borderRadius: "50%", background: "radial-gradient(circle,rgba(6,182,212,0.15),transparent 70%)" }} />
         {/* Floating notes — posiciones fijas para evitar hydration mismatch */}
@@ -164,8 +182,8 @@ export default function LoginPage() {
       </div>
 
       {/* Form */}
-      <div style={{ background: "var(--bg-primary)", display: "flex", alignItems: "center", justifyContent: "center", padding: "48px" }}>
-        <div style={{ width: "100%", maxWidth: "380px" }}>
+      <div className="flex-center" style={{ background: "var(--bg-primary)", padding: "48px" }}>
+        <div className="w-full" style={{ maxWidth: "380px" }}>
           {tab !== "recovery" && (
             <div className="tabs" style={{ marginBottom: "28px" }}>
               <button className={`tab ${tab === "login" ? "active" : ""}`} onClick={() => setTab("login")}>Iniciar sesión</button>
@@ -175,22 +193,26 @@ export default function LoginPage() {
 
           {/* LOGIN */}
           {tab === "login" && (
-            <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            <form onSubmit={handleLogin} className="flex-col gap-md" style={{ display: "flex" }}>
               <div>
-                <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", fontWeight: 800, marginBottom: "4px" }}>Bienvenido</h2>
+                <h2 className="font-display font-bold" style={{ fontSize: "1.5rem", marginBottom: "4px" }}>Bienvenido</h2>
                 <p className="text-secondary text-sm">Continúa tu práctica musical</p>
               </div>
               <div className="form-group">
                 <label className="form-label">Correo electrónico</label>
-                <input className="form-input" type="email" placeholder="tu@correo.com" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} autoComplete="email" />
+                <input className={`form-input ${loginErrors.email ? "border-red" : ""}`} type="email" placeholder="tu@correo.com" value={loginEmail} onChange={e => { setLoginEmail(e.target.value); setLoginErrors({...loginErrors, email: undefined}); }} autoComplete="email" />
+                <ErrorMsg msg={loginErrors.email} />
               </div>
               <div className="form-group">
                 <label className="form-label">Contraseña</label>
                 <div style={{ position: "relative" }}>
-                  <input className="form-input" type={showPw ? "text" : "password"} placeholder="••••••••" value={loginPw} onChange={e => setLoginPw(e.target.value)} style={{ paddingRight: "42px" }} autoComplete="current-password" />
+                  <input className={`form-input ${loginErrors.pw ? "border-red" : ""}`} type={showPw ? "text" : "password"} placeholder="••••••••" value={loginPw} onChange={e => { setLoginPw(e.target.value); setLoginErrors({...loginErrors, pw: undefined}); }} style={{ paddingRight: "42px" }} autoComplete="current-password" />
                   <button type="button" onClick={() => setShowPw(!showPw)} style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem" }}><Icon name={showPw ? "visibility" : "visibility"} size={18} /></button>
                 </div>
-                <button type="button" className="btn-ghost btn-sm" style={{ alignSelf: "flex-end", color: "var(--accent-light)", padding: "2px 0", fontSize: "0.8rem" }} onClick={() => setTab("recovery")}>¿Olvidaste tu contraseña?</button>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginTop: "4px" }}>
+                  <ErrorMsg msg={loginErrors.pw} />
+                  <button type="button" className="btn-ghost btn-sm" style={{ color: "var(--accent-light)", padding: "0", fontSize: "0.8rem", marginLeft: "auto" }} onClick={() => setTab("recovery")}>¿Olvidaste tu contraseña?</button>
+                </div>
               </div>
               <button type="submit" className="btn btn-primary btn-full btn-lg" disabled={loading}>{loading ? "Iniciando..." : "Iniciar sesión"}</button>
 
@@ -226,19 +248,23 @@ export default function LoginPage() {
               </div>
               <div className="form-group">
                 <label className="form-label">Nombre completo</label>
-                <input className="form-input" type="text" placeholder="Tu nombre" value={regName} onChange={e => setRegName(e.target.value)} />
+                <input className={`form-input ${regErrors.name ? "border-red" : ""}`} type="text" placeholder="Tu nombre" value={regName} onChange={e => { setRegName(e.target.value); setRegErrors({...regErrors, name: undefined}); }} />
+                <ErrorMsg msg={regErrors.name} />
               </div>
               <div className="form-group">
                 <label className="form-label">Correo electrónico</label>
-                <input className="form-input" type="email" placeholder="tu@correo.com" value={regEmail} onChange={e => setRegEmail(e.target.value)} />
+                <input className={`form-input ${regErrors.email ? "border-red" : ""}`} type="email" placeholder="tu@correo.com" value={regEmail} onChange={e => { setRegEmail(e.target.value); setRegErrors({...regErrors, email: undefined}); }} />
+                <ErrorMsg msg={regErrors.email} />
               </div>
               <div className="form-group">
                 <label className="form-label">Contraseña</label>
-                <input className="form-input" type="password" placeholder="Mínimo 6 caracteres" value={regPw} onChange={e => setRegPw(e.target.value)} />
+                <input className={`form-input ${regErrors.pw ? "border-red" : ""}`} type="password" placeholder="Mínimo 8 caracteres" value={regPw} onChange={e => { setRegPw(e.target.value); setRegErrors({...regErrors, pw: undefined}); }} />
+                <ErrorMsg msg={regErrors.pw} />
               </div>
               <div className="form-group">
                 <label className="form-label">Confirmar contraseña</label>
-                <input className="form-input" type="password" placeholder="Repite tu contraseña" value={regConfirm} onChange={e => setRegConfirm(e.target.value)} />
+                <input className={`form-input ${regErrors.confirm ? "border-red" : ""}`} type="password" placeholder="Repite tu contraseña" value={regConfirm} onChange={e => { setRegConfirm(e.target.value); setRegErrors({...regErrors, confirm: undefined}); }} />
+                <ErrorMsg msg={regErrors.confirm} />
               </div>
               <button type="submit" className="btn btn-primary btn-full btn-lg" disabled={loading}>{loading ? "Creando..." : "Crear cuenta gratis"}</button>
               <p className="text-xs text-muted" style={{ textAlign: "center" }}>Al registrarte aceptas los términos y política de privacidad.</p>
@@ -255,7 +281,8 @@ export default function LoginPage() {
               </div>
               <div className="form-group">
                 <label className="form-label">Correo electrónico</label>
-                <input className="form-input" type="email" placeholder="tu@correo.com" value={recEmail} onChange={e => setRecEmail(e.target.value)} />
+                <input className={`form-input ${recError ? "border-red" : ""}`} type="email" placeholder="tu@correo.com" value={recEmail} onChange={e => { setRecEmail(e.target.value); setRecError(""); }} />
+                <ErrorMsg msg={recError} />
               </div>
               <button type="submit" className="btn btn-primary btn-full" disabled={loading}>{loading ? "Enviando..." : "Enviar enlace"}</button>
             </form>
