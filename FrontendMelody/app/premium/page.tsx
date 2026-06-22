@@ -1,29 +1,20 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import toast from "react-hot-toast";
 import { authAPI } from "../../lib/api";
 import Icon from "@/components/Icon";
 import { useAuthStore } from "../../store/useAuthStore";
-import { usePremiumStatus, useProcessPayment, PaymentResponse } from "../../hooks/usePremium";
+import { usePremiumStatus, useCreateCheckoutSession } from "../../hooks/usePremium";
 import styles from "./premium.module.css";
 
 export default function PremiumPage() {
   const router = useRouter();
   const { user, setUser } = useAuthStore();
-  const [showCheckout, setShowCheckout] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [txResult, setTxResult] = useState<PaymentResponse | null>(null);
-
-  // Card form state
-  const [cardNumber, setCardNumber] = useState("");
-  const [cardName, setCardName] = useState("");
-  const [cardExpiry, setCardExpiry] = useState("");
-  const [cardCvc, setCardCvc] = useState("");
-
+  
   const { data: premiumStatus, isLoading: premiumLoading } = usePremiumStatus();
-  const processPaymentMutation = useProcessPayment();
+  const createCheckoutMutation = useCreateCheckoutSession();
 
   useEffect(() => {
     const token = Cookies.get("access_token");
@@ -31,39 +22,25 @@ export default function PremiumPage() {
     if (!user) {
       authAPI.me()
         .then(r => r.data)
-        .then(d => { setUser(d); setCardName(d.name || ""); })
+        .then(d => { setUser(d); })
         .catch(() => router.push("/login"));
-    } else {
-      setCardName(user.name || "");
     }
   }, [router, user, setUser]);
 
-  const formatCardNumber = (v: string) => {
-    const digits = v.replace(/\D/g, "").slice(0, 16);
-    return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
-  };
-  const formatExpiry = (v: string) => {
-    const digits = v.replace(/\D/g, "").slice(0, 4);
-    if (digits.length > 2) return digits.slice(0, 2) + "/" + digits.slice(2);
-    return digits;
-  };
-
-  const isFormValid = cardNumber.replace(/\s/g, "").length === 16 && cardName.trim().length > 0 && cardExpiry.length === 5 && cardCvc.length >= 3;
-
   const handlePay = async () => {
-    if (!isFormValid) return;
     try {
-      const last4 = cardNumber.replace(/\s/g, "").slice(-4);
-      const resData = await processPaymentMutation.mutateAsync({ card_last4: last4, card_name: cardName });
-      setTxResult(resData);
-      setSuccess(true);
-      toast.success("¡Pago procesado! Bienvenido a Premium.");
+      const resData = await createCheckoutMutation.mutateAsync();
+      if (resData.url) {
+        window.location.href = resData.url;
+      } else {
+        toast.error("No se recibió una URL válida de pago.");
+      }
     } catch (e: any) {
       const detail = e?.response?.data?.detail;
       if (detail?.includes("Ya eres")) {
         toast.success(detail);
       } else {
-        toast.error(detail || "Error al procesar el pago");
+        toast.error(detail || "Error al iniciar el pago con Stripe");
       }
     }
   };
@@ -89,116 +66,6 @@ export default function PremiumPage() {
     "Sin límites de práctica",
   ];
 
-  // ── Success screen ──
-  if (success && txResult) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.successContainer}>
-          <div className={styles.successIcon}><Icon name="celebration" size={56} color="var(--accent)" /></div>
-          <h1 className={styles.successTitle}>
-            ¡Bienvenido a Premium!
-          </h1>
-          <p className={styles.successMessage}>
-            Tu pago fue procesado exitosamente. Ya tienes acceso completo a MelodyPath.
-          </p>
-          <div className={`card ${styles.receiptCard}`}>
-            <div className={styles.receiptRow}>
-              <span className={styles.receiptLabel}>Monto</span>
-              <span className={styles.receiptValue}>{txResult.amount}</span>
-            </div>
-            <div className={styles.receiptRow}>
-              <span className={styles.receiptLabel}>Tarjeta</span>
-              <span>•••• {txResult.card_last4}</span>
-            </div>
-            <div className={styles.receiptRow}>
-              <span className={styles.receiptLabel}>Transacción</span>
-              <span className={styles.receiptMono}>{txResult.transaction_id}</span>
-            </div>
-            <div className={styles.receiptRow}>
-              <span className={styles.receiptLabel}>Válido por</span>
-              <span>{txResult.days_remaining} días</span>
-            </div>
-          </div>
-          <button className={`btn btn-primary ${styles.btnDashboard}`} onClick={() => router.push("/dashboard")}>
-            Ir al Dashboard →
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ── Checkout form modal ──
-  if (showCheckout && !isPremium) {
-    return (
-      <div className="flex-center bg-primary text-primary min-h-screen">
-        <div className="w-full max-w-sm p-6">
-          <div className="text-center mb-6">
-            <Icon name="card" size={32} color="var(--text-primary)" />
-            <h2 className="font-display text-xl my-2">Checkout</h2>
-            <p className="text-secondary text-sm">MelodyPath Premium — $9.99 USD / 30 días</p>
-          </div>
-
-          <div className="card p-6 rounded-2xl">
-            <div className={styles.checkoutFormGroup}>
-              <label className={styles.checkoutLabel}>Número de tarjeta</label>
-              <input type="text" placeholder="4242 4242 4242 4242" value={cardNumber}
-                onChange={e => setCardNumber(formatCardNumber(e.target.value))}
-                className={`form-input ${styles.checkoutInputMono}`} />
-            </div>
-
-            <div className={styles.checkoutFormGroup}>
-              <label className={styles.checkoutLabel}>Nombre en la tarjeta</label>
-              <input type="text" placeholder="Tu nombre" value={cardName}
-                onChange={e => setCardName(e.target.value)}
-                className={`form-input ${styles.checkoutInputSmall}`} />
-            </div>
-
-            <div className={styles.checkoutGrid}>
-              <div>
-                <label className={styles.checkoutLabel}>Expiración</label>
-                <input type="text" placeholder="MM/AA" value={cardExpiry}
-                  onChange={e => setCardExpiry(formatExpiry(e.target.value))}
-                  className={`form-input ${styles.checkoutInputSmallMono}`} />
-              </div>
-              <div>
-                <label className={styles.checkoutLabel}>CVC</label>
-                <input type="text" placeholder="123" value={cardCvc} maxLength={4}
-                  onChange={e => setCardCvc(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                  className={`form-input ${styles.checkoutInputSmallMono}`} />
-              </div>
-            </div>
-
-            {!isFormValid && (
-              <p className={styles.checkoutError}>
-                * Por favor completa todos los campos correctamente
-              </p>
-            )}
-            <button className={`btn btn-primary ${styles.btnPay} ${processPaymentMutation.isPending ? styles.btnPayProcessing : ''}`} 
-              onClick={handlePay} disabled={!isFormValid || processPaymentMutation.isPending}>
-              {processPaymentMutation.isPending ? (
-                <span className={styles.processingContent}>
-                  <span className={styles.spinner} />
-                  Procesando pago...
-                </span>
-              ) : `Pagar $9.99 USD`}
-            </button>
-
-            <div className={styles.btnBackContainer}>
-              <button onClick={() => setShowCheckout(false)} className={styles.btnBack}>
-                ← Volver a los planes
-              </button>
-            </div>
-          </div>
-
-          <div className="card mt-4 p-3 text-xs text-muted">
-            🧪 Modo simulación — Usa cualquier dato. Ejemplo: <code className="bg-elevated px-1.5 py-0.5 rounded text-accent">4242 4242 4242 4242</code>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ── Main pricing page ──
   return (
     <div className="min-h-screen bg-primary text-primary">
       <nav className="flex-between p-4 md:p-8">
@@ -220,7 +87,7 @@ export default function PremiumPage() {
             Lleva tu música al <span className="text-secondary">siguiente nivel</span>
           </h1>
           <p className="text-secondary text-base max-w-lg mx-auto">
-            Desbloquea todo el potencial de MelodyPath con el plan Premium.
+            Desbloquea todo el potencial de MelodyPath con el plan Premium. Pago seguro procesado por Stripe.
           </p>
         </div>
 
@@ -289,8 +156,12 @@ export default function PremiumPage() {
                   <Icon name="premium" size={16} color="#000" /> Ya eres Premium
                 </button>
               ) : (
-                <button className={`btn ${styles.btnPlanAction} ${styles.btnPremiumBuy}`} onClick={() => setShowCheckout(true)}>
-                  Obtener Premium
+                <button 
+                  className={`btn ${styles.btnPlanAction} ${styles.btnPremiumBuy}`} 
+                  onClick={handlePay}
+                  disabled={createCheckoutMutation.isPending}
+                >
+                  {createCheckoutMutation.isPending ? "Redirigiendo a Stripe..." : "Comprar 30 días"}
                 </button>
               )}
             </div>

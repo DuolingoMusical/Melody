@@ -20,3 +20,4 @@ anthropic>=0.40
 google-generativeai>=0.7
 pytest>=8.0
 pytest-django>=4.8
+stripe>=8.0.0

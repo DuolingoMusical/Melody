@@ -132,8 +132,8 @@ export const gamificationAPI = {
 
 // ── Payments / Premium ───────────────────────────────
 export const paymentsAPI = {
-  processPayment: (data: { card_last4: string; card_name: string }) =>
-    api.post("/payments/process/", data),
+  createCheckoutSession: () =>
+    api.post("/payments/create-checkout-session/"),
   getStatus: () => api.get("/payments/status/"),
 };
 

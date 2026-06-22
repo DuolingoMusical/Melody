@@ -25,15 +25,11 @@ export function usePremiumStatus() {
   });
 }
 
-export function useProcessPayment() {
-  const queryClient = useQueryClient();
-  return useMutation<PaymentResponse, any, { card_last4: string; card_name: string }>({
-    mutationFn: async (data: { card_last4: string; card_name: string }) => {
-      const res = await paymentsAPI.processPayment(data);
+export function useCreateCheckoutSession() {
+  return useMutation<{ url: string }, any, void>({
+    mutationFn: async () => {
+      const res = await paymentsAPI.createCheckoutSession();
       return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["premium", "status"] });
     },
   });
 }
