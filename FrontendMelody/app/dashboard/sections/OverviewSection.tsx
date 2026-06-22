@@ -15,22 +15,23 @@ import { GiGuitarHead, GiMusicalNotes, GiPianoKeys } from "react-icons/gi";
 import Icon from "../../../components/Icon";
 import { ReminderBanner } from "../../../components/ReminderBanner";
 import { useCountUp } from "../../../hooks/useCountUp";
+import { useInstruments, useLessons } from "../../../hooks/useQueries";
 import type { Stats, User, Instrument, Lesson } from "../types";
 
 interface OverviewSectionProps {
   user: User | null;
   stats: Stats | null;
-  selectedInstrument: number | null;
-  instruments: Instrument[];
-  lessons: Lesson[];
   setActive: (s: string) => void;
   Sk: (props: { w?: string; h?: string; mb?: string; r?: string }) => React.ReactElement;
 }
 
 export function OverviewSection({
-  user, stats, selectedInstrument, instruments, lessons, setActive, Sk,
+  user, stats, setActive, Sk,
 }: OverviewSectionProps) {
   const router = useRouter();
+  
+  const { data: instruments = [] } = useInstruments({ enabled: true });
+  const { data: lessons = [] } = useLessons({ enabled: true });
 
   // Animated counters — viven aquí para no duplicar trabajo en el padre
   const xpCount       = useCountUp(stats?.xp ?? 0,                  1400, !!stats);
@@ -38,8 +39,10 @@ export function OverviewSection({
   const lessonsCount  = useCountUp(stats?.completed_lessons ?? 0,    1200, !!stats);
   const accuracyCount = useCountUp(stats?.accuracy_percent ?? 0,     1300, !!stats);
 
-  const instrName  = (user?.instrument_name  as string | null) || instruments.find((i) => i.id === selectedInstrument)?.name  || null;
-  const instrEmoji = (user?.instrument_emoji as string | null) || instruments.find((i) => i.id === selectedInstrument)?.emoji || "";
+  const selectedInstrument = user?.instrument || null;
+
+  const instrName  = (user?.instrument_name  as string | null) || instruments.find((i: any) => i.id === selectedInstrument)?.name  || null;
+  const instrEmoji = (user?.instrument_emoji as string | null) || instruments.find((i: any) => i.id === selectedInstrument)?.emoji || "";
   const levelColor = stats?.initial_level === "advanced" ? "var(--red)" : stats?.initial_level === "intermediate" ? "var(--gold)" : "var(--accent)";
   const levelLabel = stats?.initial_level === "beginner" ? "Principiante" : stats?.initial_level === "intermediate" ? "Intermedio" : stats?.initial_level === "advanced" ? "Avanzado" : null;
 
@@ -71,7 +74,7 @@ export function OverviewSection({
         <div className="card fade-in-up" style={{
           display:"flex",alignItems:"center",gap:"14px",flexWrap:"wrap",padding:"14px 18px",
           marginTop:"16px",marginBottom:"20px",
-          background:"rgba(255,176,32,0.08)",border:"1px solid rgba(255,176,32,0.3)",
+          background:"var(--gold-glow)",
         }}>
           <Icon name="star" size={26} color="var(--gold)" />
           <div style={{flex:1,minWidth:"220px"}}>
@@ -95,18 +98,17 @@ export function OverviewSection({
               <button
                 onClick={() => setActive(step.id)}
                 style={{
-                  display:"flex",alignItems:"center",gap:"6px",padding:"7px 12px",
-                  borderRadius:"var(--radius-xs)",border:"1px solid",cursor:"pointer",
-                  borderColor: i === currentStep ? "var(--cyan)" : step.done ? "rgba(16,185,129,0.3)" : "var(--border)",
-                  background: i === currentStep ? "var(--cyan)" : step.done ? "rgba(16,185,129,0.1)" : "var(--bg-secondary)",
-                  color: i === currentStep ? "#fff" : step.done ? "var(--accent-light)" : "var(--text-muted)",
-                  fontWeight: i === currentStep ? 600 : 400,
+                  display:"flex",alignItems:"center",gap:"6px",padding:"8px 14px",
+                  borderRadius:"9999px",cursor:"pointer",
+                  background: i === currentStep ? "var(--accent)" : step.done ? "var(--accent-glow)" : "var(--bg-elevated)",
+                  color: i === currentStep ? "#000" : step.done ? "var(--accent)" : "var(--text-secondary)",
+                  fontWeight: i === currentStep ? 700 : 500,
                   fontSize:"0.78rem",transition:"var(--transition)",
                 }}
               >
                 <Icon name={step.icon} size={14} />
                 <span>{step.label}</span>
-                {step.done && <FiCheckCircle size={11} color="var(--accent)"/>}
+                {step.done && <FiCheckCircle size={11} color={i === currentStep ? "#000" : "var(--accent)"}/>}
               </button>
               {i < FLOW.length - 1 && <FiArrowRight size={12} color="var(--text-muted)" style={{flexShrink:0}}/>}
             </React.Fragment>
@@ -115,16 +117,16 @@ export function OverviewSection({
         {currentStep >= 0 && currentStep < FLOW.length && (
           <p style={{fontSize:"0.78rem",color:"var(--text-secondary)",marginTop:"12px",marginBottom:0}}>
             Siguiente: <strong style={{color:"var(--text-primary)"}}>{FLOW[currentStep].label}</strong> —{" "}
-            <span style={{cursor:"pointer",color:"var(--cyan-light)",textDecoration:"underline"}} onClick={() => setActive(FLOW[currentStep].id)}>ir ahora</span>
+            <span style={{cursor:"pointer",color:"var(--accent)",fontWeight:700}} onClick={() => setActive(FLOW[currentStep].id)}>ir ahora</span>
           </p>
         )}
       </div>
 
       {/* Info del usuario: Instrumento + Nivel */}
       {(instrName || levelLabel || stats) && (
-        <div style={{display:"flex",gap:"10px",marginBottom:"20px",flexWrap:"wrap"}} className="fade-in-up delay-2">
+        <div style={{display:"flex",gap:"12px",marginBottom:"20px",flexWrap:"wrap"}} className="fade-in-up delay-2">
           {instrName && (
-            <div style={{display:"flex",alignItems:"center",gap:"10px",padding:"10px 16px",borderRadius:"var(--radius-sm)",background:"var(--bg-card)",border:"1px solid var(--border)"}}>
+            <div style={{display:"flex",alignItems:"center",gap:"10px",padding:"10px 18px",borderRadius:"9999px",background:"var(--bg-card)"}}>
               <span style={{fontSize:"1.4rem",lineHeight:1}}>{instrEmoji}</span>
               <div>
                 <div style={{fontSize:"0.62rem",color:"var(--text-muted)",textTransform:"uppercase",letterSpacing:"1px",marginBottom:"2px"}}>Mi instrumento</div>
@@ -133,7 +135,7 @@ export function OverviewSection({
             </div>
           )}
           {levelLabel && (
-            <div style={{display:"flex",alignItems:"center",gap:"10px",padding:"10px 16px",borderRadius:"var(--radius-sm)",background:"var(--bg-card)",border:`1px solid ${levelColor}50`}}>
+            <div style={{display:"flex",alignItems:"center",gap:"10px",padding:"10px 18px",borderRadius:"9999px",background:"var(--bg-card)"}}>
               <FiBarChart2 size={18} color={levelColor}/>
               <div>
                 <div style={{fontSize:"0.62rem",color:"var(--text-muted)",textTransform:"uppercase",letterSpacing:"1px",marginBottom:"2px"}}>Nivel</div>
@@ -160,7 +162,7 @@ export function OverviewSection({
           {[
             {icon:<FiStar size={18} color="var(--gold)"/>, value:xpCount,           label:"XP Total",      cls:"delay-1"},
             {icon:<FiZap  size={18} color="var(--gold)"/>, value:streakCount,        label:"Días de racha", cls:"delay-2"},
-            {icon:<FiBook size={18} color="var(--cyan-light)"/>, value:lessonsCount,       label:"Lecciones",     cls:"delay-3"},
+            {icon:<FiBook size={18} color="var(--accent)"/>, value:lessonsCount,       label:"Lecciones",     cls:"delay-3"},
             {icon:<FiTarget size={18} color="var(--accent)"/>,value:`${accuracyCount}%`,label:"Precisión",   cls:"delay-4"},
           ].map((s,i)=>(
             <div key={i} className="stat-card">
@@ -201,7 +203,7 @@ export function OverviewSection({
               style={{display:"flex",alignItems:"center",gap:"12px",padding:"10px 8px",borderRadius:"var(--radius-xs)",cursor:"pointer",transition:"var(--transition)"}}
               onMouseEnter={e=>(e.currentTarget.style.background="var(--bg-card-hover)")}
               onMouseLeave={e=>(e.currentTarget.style.background="")}>
-              <span style={{color: s.done ? "var(--accent)" : "var(--cyan-light)",display:"flex",alignItems:"center"}}>
+              <span style={{color: s.done ? "var(--accent)" : "var(--text-secondary)",display:"flex",alignItems:"center"}}>
                 {s.done ? <FiCheckCircle size={15} color="var(--accent)"/> : s.icon}
               </span>
               <span className="text-sm" style={{color: s.done ? "var(--text-muted)" : "var(--text-primary)", textDecoration: s.done ? "line-through" : "none"}}>{s.text}</span>
@@ -248,8 +250,9 @@ export function OverviewSection({
               return (
                 <div key={i} title={`${daysAgo === 0 ? "Hoy" : `Hace ${daysAgo} días`}`} style={{
                   width:"100%",aspectRatio:"1",borderRadius:"3px",
-                  background: practiced ? `rgba(16,185,129,${intensity})` : "rgba(255,255,255,0.04)",
-                  border: isToday ? "2px solid var(--accent)" : "1px solid rgba(255,255,255,0.06)",
+                  background: practiced ? `rgba(30,215,96,${intensity})` : "var(--bg-elevated)",
+                  outline: isToday ? "2px solid var(--accent)" : "none",
+                  outlineOffset: isToday ? "-2px" : "0",
                 }}/>
               );
             })}
@@ -278,7 +281,7 @@ export function OverviewSection({
                   <span style={{fontSize:"0.8rem",fontWeight:600,color}}>{label}</span>
                   <span style={{fontSize:"0.75rem",color:"var(--text-muted)"}}>{completed}/{total} · {pct}%</span>
                 </div>
-                <div style={{height:"8px",background:"var(--border)",borderRadius:"99px",overflow:"hidden"}}>
+                <div style={{height:"8px",background:"var(--bg-elevated)",borderRadius:"99px",overflow:"hidden"}}>
                   <div style={{height:"100%",width:`${pct}%`,background:color,borderRadius:"99px",transition:"width 0.5s"}}/>
                 </div>
               </div>

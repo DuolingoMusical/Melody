@@ -48,7 +48,7 @@ export default function CommunityList({ communities, memberships, onJoin, loadin
               {isMember ? (
                 <span style={{
                   padding: "0.3rem 0.8rem", borderRadius: 6,
-                  background: "rgba(107,203,119,0.15)", color: "#6bcb77",
+                  background: "var(--accent-glow)", color: "var(--accent)",
                   fontSize: "0.8rem", fontWeight: 600,
                 }}>
                   Miembro
@@ -56,11 +56,7 @@ export default function CommunityList({ communities, memberships, onJoin, loadin
               ) : (
                 <button
                   onClick={() => onJoin(c.id)}
-                  style={{
-                    padding: "0.3rem 0.8rem", borderRadius: 6,
-                    border: "none", background: "var(--accent, #7c3aed)",
-                    color: "#fff", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer",
-                  }}
+                  className="btn btn-primary btn-sm"
                 >
                   Unirse
                 </button>

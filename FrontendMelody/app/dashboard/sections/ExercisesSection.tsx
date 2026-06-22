@@ -1,44 +1,69 @@
 "use client";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { FiTarget, FiAward, FiCheckCircle } from "react-icons/fi";
+import { useExercises } from "../../../hooks/useQueries";
+import { exercisesAPI } from "../../../lib/api";
+import { useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+
+// Simulamos Confetti en un componente ligero para que se muestre cuando exDone es true.
+function LocalConfetti() {
+  return (
+    <div style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 9999 }}>
+      {/* Fallback de confetti si no tenemos el global */}
+      <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", fontSize: "4rem", animation: "fade-out 3s forwards" }}>
+        🎉🎊✨
+      </div>
+    </div>
+  );
+}
 
 interface ExercisesSectionProps {
-  exercises: any[];
-  exModule: string | null;
-  setExModule: (m: string | null) => void;
-  exIdx: number;
-  setExIdx: (fn: (i: number) => number) => void;
-  exAnswer: string;
-  setExAnswer: (a: string) => void;
-  exFeedback: any;
-  setExFeedback: (f: any) => void;
-  exScore: { correct: number; total: number };
-  setExScore: (fn: (s: { correct: number; total: number }) => { correct: number; total: number }) => void;
-  exDone: boolean;
-  setExDone: (d: boolean) => void;
-  handleSubmitExercise: (ex: any) => void;
-  handleNextExercise: (total: number) => void;
   setActive: (id: string) => void;
 }
 
-export const ExercisesSection = ({
-  exercises,
-  exModule,
-  setExModule,
-  exIdx,
-  setExIdx,
-  exAnswer,
-  setExAnswer,
-  exFeedback,
-  setExFeedback,
-  exScore,
-  setExScore,
-  exDone,
-  setExDone,
-  handleSubmitExercise,
-  handleNextExercise,
-  setActive,
-}: ExercisesSectionProps) => {
+export const ExercisesSection = ({ setActive }: ExercisesSectionProps) => {
+  const queryClient = useQueryClient();
+  const { data: exercises = [] } = useExercises({ enabled: true });
+  
+  const [exModule, setExModule] = useState<string | null>(null);
+  const [exIdx, setExIdx] = useState(0);
+  const [exAnswer, setExAnswer] = useState("");
+  const [exFeedback, setExFeedback] = useState<any>(null);
+  const [exScore, setExScore] = useState({correct:0,total:0});
+  const [exDone, setExDone] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  useEffect(() => {
+    if (exDone) {
+      setShowConfetti(true);
+      const t = setTimeout(() => setShowConfetti(false), 4500);
+      return () => clearTimeout(t);
+    }
+  }, [exDone]);
+
+  const handleSubmitExercise = async (ex: any) => {
+    if (!exAnswer) { toast.error("Selecciona una respuesta"); return; }
+    try {
+      const res = await exercisesAPI.submit(ex.id, exAnswer);
+      const data = res.data;
+      setExFeedback(data);
+      setExScore(s => ({correct: s.correct+(data.is_correct?1:0), total: s.total+1}));
+      if (data.is_correct) toast.success(`¡Correcto! +${data.xp_earned} XP 🎉`);
+      else toast.error("Respuesta incorrecta 😕");
+      queryClient.invalidateQueries({ queryKey: ["progress", "stats"] });
+    } catch {
+      toast.error("Error al enviar ejercicio");
+    }
+  };
+
+  const handleNextExercise = (total: number) => {
+    if (exIdx >= total-1) { setExDone(true); return; }
+    setExIdx(i => i+1);
+    setExAnswer("");
+    setExFeedback(null);
+  };
+
   if (exercises.length === 0)
     return (
       <div>
@@ -172,6 +197,7 @@ export const ExercisesSection = ({
   if (exDone)
     return (
       <div>
+        {showConfetti && <LocalConfetti />}
         <h2
           style={{
             fontFamily: "var(--font-display)",
@@ -391,7 +417,7 @@ export const ExercisesSection = ({
           }}
         >
           {ex.options.map((opt: string, i: number) => {
-            let border = "var(--border)",
+            let border = "var(--bg-elevated)",
               bg = "var(--bg-secondary)",
               color = "var(--text-primary)";
             if (exFeedback) {

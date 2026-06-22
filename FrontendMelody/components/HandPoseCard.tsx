@@ -40,8 +40,7 @@ export function HandPoseCard({ instrumentName, pitch }: HandPoseCardProps) {
     <div
       className="card fade-in-up delay-4"
       style={{
-        border: "1px solid rgba(168,85,247,0.3)",
-        background: "rgba(88,28,135,0.15)",
+        background: "var(--accent-glow)",
       }}
     >
       {/* Header */}
@@ -295,10 +294,9 @@ export function HandPoseCard({ instrumentName, pitch }: HandPoseCardProps) {
         <div
           style={{
             marginTop: "10px",
-            padding: "10px 12px",
-            background: "rgba(124,58,237,0.06)",
-            borderRadius: "var(--radius-xs)",
-            border: "1px solid rgba(124,58,237,0.15)",
+            padding: "12px 14px",
+            background: "var(--bg-card)",
+            borderRadius: "var(--radius-sm)",
           }}
         >
           <p
@@ -343,14 +341,13 @@ export function HandPoseCard({ instrumentName, pitch }: HandPoseCardProps) {
       <div
         style={{
           marginTop: "14px",
-          padding: "10px 12px",
-          background: "rgba(16,185,129,0.08)",
-          borderRadius: "var(--radius-xs)",
-          border: "1px solid rgba(16,185,129,0.2)",
+          padding: "12px 14px",
+          background: "var(--accent-glow)",
+          borderRadius: "var(--radius-sm)",
         }}
       >
-        <p style={{ fontSize: "0.78rem", color: "var(--accent-light)", margin: 0 }}>
-          <Icon name="lightbulb" size={14} color="var(--accent-light)" />{" "}
+        <p style={{ fontSize: "0.78rem", color: "var(--accent)", margin: 0 }}>
+          <Icon name="lightbulb" size={14} color="var(--accent)" />{" "}
           <strong>¿Por qué es importante?</strong> La posición incorrecta de manos es
           la causa principal de lesiones como el síndrome del túnel carpiano en
           músicos. Esta función ayuda a prevenirlo con feedback visual en tiempo

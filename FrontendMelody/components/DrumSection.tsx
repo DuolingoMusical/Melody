@@ -131,12 +131,14 @@ export function DrumSection() {
       {mode !== "highway" && (<>
 
       {/* DRUM PADS */}
-      <div className="card mb-4" style={{ background: "var(--bg-card)", border: "1px solid var(--border-light)", padding: "20px" }}>
+      <div className="card mb-4" style={{ background: "var(--bg-card)",  padding: "20px" }}>
 
         {/* Top row: crash / hihats */}
         <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "10px" }}>
           {DRUM_PADS.slice(0, 3).map(pad => (
             <button key={pad.id}
+              aria-label={`Tocar ${pad.label}`}
+              aria-pressed={hitFlash === pad.id}
               onClick={() => playDrum(pad.id)}
               onTouchStart={(e) => { e.preventDefault(); playDrum(pad.id); }}
               style={{
@@ -159,6 +161,8 @@ export function DrumSection() {
         <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "10px" }}>
           {DRUM_PADS.slice(3, 6).map(pad => (
             <button key={pad.id}
+              aria-label={`Tocar ${pad.label}`}
+              aria-pressed={hitFlash === pad.id}
               onClick={() => playDrum(pad.id)}
               onTouchStart={(e) => { e.preventDefault(); playDrum(pad.id); }}
               style={{
@@ -180,13 +184,15 @@ export function DrumSection() {
         {/* Bottom: kick (wide) */}
         <div style={{ display: "flex", justifyContent: "center" }}>
           <button
+            aria-label="Tocar Bombo"
+            aria-pressed={hitFlash === "kick"}
             onClick={() => playDrum("kick")}
             onTouchStart={(e) => { e.preventDefault(); playDrum("kick"); }}
             style={{
-              width: "308px", height: "70px", cursor: "pointer", fontWeight: 800, fontSize: "1rem",
-              background: hitFlash === "kick" ? "var(--accent)" : "var(--bg-card-hover)",
-              border: "2px solid var(--accent)", borderRadius: "var(--radius-sm)",
-              color: hitFlash === "kick" ? "#fff" : "var(--accent-light)",
+              width: "308px", height: "70px", cursor: "pointer", fontWeight: 700, fontSize: "1rem",
+              background: hitFlash === "kick" ? "var(--accent)" : "var(--bg-elevated)",
+              borderRadius: "9999px",
+              color: hitFlash === "kick" ? "#000" : "var(--accent)",
               transition: "all 0.08s", touchAction: "none",
               transform: hitFlash === "kick" ? "scale(0.95)" : "scale(1)",
               display: "flex", alignItems: "center", justifyContent: "center", gap: "12px",
@@ -237,7 +243,7 @@ export function DrumSection() {
                       <div key={i} style={{
                         width: "26px", height: "20px", borderRadius: "4px", flexShrink: 0, transition: "all 0.05s",
                         background: cur && on ? pi.color : cur ? "rgba(255,255,255,0.1)" : on ? `${pi.color}50` : "var(--bg-secondary)",
-                        border: `1px solid ${on ? pi.color + "80" : "var(--border)"}`,
+                        border: `1px solid ${on ? pi.color + "80" : "var(--bg-elevated)"}`,
                         boxShadow: cur && on ? `0 0 6px ${pi.color}` : "",
                       }} />
                     );
@@ -281,12 +287,12 @@ export function DrumSection() {
       </>)}
 
       {/* Keyboard guide */}
-      <div style={{ marginTop: "16px", padding: "12px 16px", background: "rgba(124,58,237,0.05)", border: "1px solid rgba(124,58,237,0.15)", borderRadius: "var(--radius-sm)" }}>
+      <div style={{ marginTop: "16px", padding: "14px 18px", background: "var(--bg-card)", borderRadius: "var(--radius)" }}>
         <p style={{ fontSize: "0.75rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.9 }}>
-          <strong style={{ color: "var(--accent-light)" }}>{"\u2328"} Atajos de teclado:</strong>{" "}
+          <strong style={{ color: "var(--accent)" }}>{"\u2328"} Atajos de teclado:</strong>{" "}
           {DRUM_PADS.map(p => (
             <span key={p.id} style={{ marginRight: "10px" }}>
-              <kbd style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "4px", padding: "1px 5px", fontSize: "0.68rem", color: p.color, fontFamily: "monospace" }}>
+              <kbd style={{ background: "var(--bg-secondary)",  borderRadius: "4px", padding: "1px 5px", fontSize: "0.68rem", color: p.color, fontFamily: "monospace" }}>
                 {p.key}
               </kbd>
               {" "}{p.label}

@@ -118,7 +118,7 @@ export default function UsersManagement({
           <form
             onClick={e => e.stopPropagation()}
             onSubmit={handleCreateUser}
-            style={{maxWidth:"460px",width:"100%",background:"var(--bg-card)",border:"1px solid var(--border)",borderRadius:"var(--radius)",padding:"28px",display:"flex",flexDirection:"column",gap:"16px",boxShadow:"0 24px 60px rgba(0,0,0,0.5)"}}
+            style={{maxWidth:"460px",width:"100%",background:"var(--bg-card)",borderRadius:"var(--radius)",padding:"28px",display:"flex",flexDirection:"column",gap:"16px",boxShadow:"0 24px 60px rgba(0,0,0,0.5)"}}
           >
             <div>
               <h2 style={{fontFamily:"var(--font-display)",fontSize:"1.25rem",fontWeight:800,marginBottom:"4px"}}>+ Nuevo usuario</h2>

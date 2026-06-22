@@ -23,9 +23,7 @@ export default function DashboardError({
     }}>
       <div className="card fade-in-up" style={{
         maxWidth: "480px",
-        border: "1px solid rgba(239, 68, 68, 0.3)",
-        background: "rgba(239, 68, 68, 0.05)",
-        boxShadow: "0 8px 32px rgba(239, 68, 68, 0.1)",
+        background: "rgba(241,94,108,0.08)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -35,31 +33,30 @@ export default function DashboardError({
           width: "64px",
           height: "64px",
           borderRadius: "50%",
-          background: "rgba(239, 68, 68, 0.1)",
+          background: "var(--red-glow)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "var(--red, #ef4444)"
+          color: "var(--red)"
         }}>
           <FiAlertTriangle size={32} />
         </div>
-        
-        <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", margin: 0, color: "var(--red, #ef4444)" }}>
+
+        <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", margin: 0, color: "var(--red)" }}>
           Ocurrió un problema en el Dashboard
         </h2>
-        
+
         <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.5, margin: 0 }}>
           {error.message || "No pudimos cargar correctamente esta sección. Esto puede deberse a un problema de conexión o a un fallo temporal."}
         </p>
 
-        <button 
-          className="btn" 
+        <button
+          className="btn btn-danger"
           onClick={reset}
           style={{
             marginTop: "12px",
-            background: "linear-gradient(135deg, var(--red, #ef4444), #dc2626)",
-            color: "white",
-            border: "none",
+            background: "var(--red)",
+            color: "#000000",
             display: "flex",
             alignItems: "center",
             gap: "8px",

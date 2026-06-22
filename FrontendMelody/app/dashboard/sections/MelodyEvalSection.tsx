@@ -228,7 +228,7 @@ export const MelodyEvalSection = ({
             fontSize: "0.8rem",
             background: "var(--bg-secondary)",
             color: "var(--text-primary)",
-            border: "1px solid var(--border)",
+            
             borderRadius: "var(--radius-xs)",
           }}
           value={melIdx}
@@ -285,7 +285,7 @@ export const MelodyEvalSection = ({
                 : status === "wrong"
                 ? "var(--red)"
                 : isCurrent
-                ? "var(--cyan)"
+                ? "var(--accent)"
                 : "var(--bg-card)";
             const color =
               status !== "pending" || isCurrent
@@ -306,16 +306,16 @@ export const MelodyEvalSection = ({
                   background: bg,
                   color,
                   border: isCurrent
-                    ? "2px solid var(--cyan-light)"
+                    ? "2px solid var(--accent)"
                     : `1px solid ${
                         bg === "var(--bg-card)"
-                          ? "var(--border)"
+                          ? "var(--bg-elevated)"
                           : bg
                       }`,
                   transition: "all 0.2s",
                   transform: isCurrent ? "scale(1.15)" : "scale(1)",
                   boxShadow: isCurrent
-                    ? "0 0 12px var(--cyan-glow)"
+                    ? "0 0 12px var(--accent-glow-strong)"
                     : "",
                 }}
               >
@@ -351,7 +351,7 @@ export const MelodyEvalSection = ({
                 style={{
                   fontSize: "2rem",
                   fontWeight: 900,
-                  color: "var(--cyan-light)",
+                  color: "var(--accent)",
                   fontFamily: "var(--font-display)",
                 }}
               >
@@ -362,7 +362,7 @@ export const MelodyEvalSection = ({
               style={{
                 width: "2px",
                 height: "50px",
-                background: "var(--border)",
+                background: "var(--bg-elevated)",
               }}
             />
             <div style={{ textAlign: "center", flex: 1 }}>
@@ -532,10 +532,9 @@ export const MelodyEvalSection = ({
               <div
                 style={{
                   marginTop: "12px",
-                  padding: "10px 14px",
-                  background: "var(--bg-secondary)",
-                  borderRadius: "var(--radius-xs)",
-                  border: "1px solid var(--accent)",
+                  padding: "12px 18px",
+                  background: "var(--accent-glow)",
+                  borderRadius: "var(--radius)",
                   fontSize: "0.82rem",
                   lineHeight: 1.7,
                 }}

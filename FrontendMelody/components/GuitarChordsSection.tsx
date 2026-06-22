@@ -191,7 +191,7 @@ export function GuitarChordsSection({ pitch }: { pitch?: PitchState }) {
               background: selected?.name === chord.name
                 ? `${chord.color}22`
                 : "var(--bg-card)",
-              border: `2px solid ${selected?.name === chord.name ? chord.color : "var(--border)"}`,
+              border: `2px solid ${selected?.name === chord.name ? chord.color : "var(--bg-elevated)"}`,
               borderRadius: "var(--radius-sm)", padding: "16px 12px",
               cursor: "pointer", textAlign: "center",
               transition: "all 0.15s",
@@ -280,9 +280,9 @@ export function GuitarChordsSection({ pitch }: { pitch?: PitchState }) {
       )}
 
       {/* Tip */}
-      <div style={{ marginTop: "16px", padding: "12px 16px", background: "rgba(16,185,129,0.06)", border: "1px solid rgba(16,185,129,0.2)", borderRadius: "var(--radius-sm)" }}>
+      <div style={{ marginTop: "16px", padding: "14px 18px", background: "var(--bg-card)", borderRadius: "var(--radius)" }}>
         <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.7 }}>
-          💡 <strong style={{ color: "#10b981" }}>Consejo:</strong> Empieza con <strong>Em</strong> y <strong>Am</strong> — son los acordes más fáciles de tocar. Una vez los domines, pasa a <strong>G</strong> y <strong>C</strong>. Con estos 4 acordes puedes tocar cientos de canciones.
+          💡 <strong style={{ color: "var(--accent)" }}>Consejo:</strong> Empieza con <strong>Em</strong> y <strong>Am</strong> — son los acordes más fáciles de tocar. Una vez los domines, pasa a <strong>G</strong> y <strong>C</strong>. Con estos 4 acordes puedes tocar cientos de canciones.
         </p>
       </div>
       </>)}

@@ -221,7 +221,7 @@ export function IntervalTrainerSection() {
       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
         <span className="badge badge-muted">{qIdx + 1} de {session.length} preguntas</span>
         <span className="badge badge-green">✓ {score}</span>
-        <div style={{ flex: 1, height: "6px", background: "var(--border)", borderRadius: "99px", overflow: "hidden" }}>
+        <div style={{ flex: 1, height: "6px", background: "var(--bg-elevated)", borderRadius: "99px", overflow: "hidden" }}>
           <div style={{ width: `${(qIdx / session.length) * 100}%`, height: "100%", background: "var(--gradient-main)", transition: "width 0.3s" }} />
         </div>
       </div>

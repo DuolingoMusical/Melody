@@ -11,7 +11,7 @@ export default function NotificationsSection() {
   const [sending, setSending]     = useState(false);
 
   const fetchNotifs = async () => {
-    const d = await apiFetch("/admin-panel/notifications/").then(r => r.json()).catch(() => []);
+    const d = await apiFetch("/admin-panel/notifications/").then(r => r.json()).catch(() => [] as any[]);
     setNotifs(Array.isArray(d) ? d : []);
   };
   useEffect(() => { fetchNotifs(); }, []);
@@ -99,7 +99,6 @@ export default function NotificationsSection() {
         <div style={{display:"flex",flexDirection:"column",gap:"10px"}}>
           {notifs.map((n:any) => (
             <div key={n.id} className="card fade-in-up" style={{
-              borderLeft:`4px solid ${TYPE_COLORS[n.type] || "var(--accent)"}`,
               display:"flex",alignItems:"flex-start",gap:"14px"
             }}>
               <span style={{fontSize:"1.3rem",flexShrink:0}}>{TYPE_ICONS[n.type] || <MdNotifications />}</span>

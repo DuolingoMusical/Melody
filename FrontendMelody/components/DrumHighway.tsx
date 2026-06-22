@@ -45,6 +45,7 @@ export function DrumHighway({ playDrum }: { playDrum: (id: DrumId) => void }) {
 
   const judgementsRef = React.useRef<Judgement[]>(judgements);
   judgementsRef.current = judgements;
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const nowRef = React.useRef(0);
   const startRef = React.useRef(0);
   const tickRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
@@ -130,6 +131,79 @@ export function DrumHighway({ playDrum }: { playDrum: (id: DrumId) => void }) {
   const perfects = judgements.filter(j => j === "perfect").length;
   const accuracy = notes.length > 0 ? Math.round((hits / notes.length) * 100) : 0;
 
+  // Render loop using Canvas
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId: number;
+
+    const render = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw lanes
+      LANE_IDS.forEach((id, li) => {
+        const pad = DRUM_PADS.find(p => p.id === id)!;
+        const y = 24 + li * 38;
+        
+        ctx.fillStyle = `${pad.color}30`;
+        ctx.fillRect(0, y, canvas.width, 1);
+        
+        ctx.fillStyle = pad.color;
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillText(pad.label, 8, y - 4);
+      });
+
+      // Draw impact line
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
+      ctx.shadowColor = "rgba(255,255,255,0.5)";
+      ctx.shadowBlur = 10;
+      ctx.fillRect(HIT_X, 0, 2, canvas.height);
+      ctx.shadowBlur = 0;
+
+      // Draw notes
+      notes.forEach((n, i) => {
+        const laneIdx = LANE_IDS.indexOf(n.drumId);
+        if (laneIdx === -1) return;
+        const pad = DRUM_PADS.find(p => p.id === n.drumId)!;
+        const x = HIT_X + (n.time - nowRef.current) * PX_PER_SEC;
+        
+        if (x < -40 || x > canvas.width) return;
+        
+        const y = 24 + laneIdx * 38;
+        const judgement = judgementsRef.current[i];
+        const dimmed = judgement === "perfect" || judgement === "good";
+        const missed = judgement === "miss";
+
+        ctx.globalAlpha = dimmed ? 0.35 : missed ? 0.5 : 1;
+        const strokeColor = missed ? "#ef4444" : pad.color;
+        const fillColor = missed ? "rgba(239,68,68,0.25)" : dimmed ? `${pad.color}30` : pad.color;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 15, 0, 2 * Math.PI);
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = strokeColor;
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "15px sans-serif"; // For emoji
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(pad.emoji, x, y + 1); // +1 visual tweak for emojis
+      });
+
+      ctx.globalAlpha = 1;
+      animId = requestAnimationFrame(render);
+    };
+
+    animId = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(animId);
+  }, [notes]);
+
   return (
     <div className="fade-in">
       <p className="text-secondary mb-4" style={{ fontSize: "0.85rem" }}>
@@ -161,54 +235,25 @@ export function DrumHighway({ playDrum }: { playDrum: (id: DrumId) => void }) {
       {/* Highway */}
       <div className="card" style={{ padding: 0, overflow: "hidden", background: "linear-gradient(180deg,#0a0a14,#13131f)" }}>
         <div style={{ position: "relative", height: `${30 + LANE_IDS.length * 38}px`, overflow: "hidden" }}>
-          {LANE_IDS.map((id, li) => {
-            const pad = DRUM_PADS.find(p => p.id === id)!;
-            const y = 24 + li * 38;
-            return (
-              <React.Fragment key={id}>
-                <div style={{ position: "absolute", left: 0, right: 0, top: `${y}px`, height: "1px", background: `${pad.color}30` }} />
-                <span style={{ position: "absolute", left: "8px", top: `${y - 9}px`, fontSize: "0.62rem", color: pad.color, fontWeight: 700 }}>{pad.label}</span>
-              </React.Fragment>
-            );
-          })}
-
-          <div style={{ position: "absolute", left: `${HIT_X}px`, top: 0, bottom: 0, width: "2px", background: "rgba(255,255,255,0.6)", boxShadow: "0 0 10px rgba(255,255,255,0.5)" }} />
-
-          {notes.map((n, i) => {
-            const laneIdx = LANE_IDS.indexOf(n.drumId);
-            if (laneIdx === -1) return null;
-            const pad = DRUM_PADS.find(p => p.id === n.drumId)!;
-            const x = HIT_X + (n.time - now) * PX_PER_SEC;
-            if (x < -40 || x > 760) return null;
-            const y = 24 + laneIdx * 38;
-            const judgement = judgements[i];
-            const dimmed = judgement === "perfect" || judgement === "good";
-            const missed = judgement === "miss";
-            return (
-              <div key={i} style={{
-                position: "absolute", left: `${x - 15}px`, top: `${y - 15}px`,
-                width: "30px", height: "30px", borderRadius: "50%",
-                background: missed ? "rgba(239,68,68,0.25)" : dimmed ? `${pad.color}30` : pad.color,
-                border: `2px solid ${missed ? "var(--red)" : pad.color}`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "0.95rem", opacity: dimmed ? 0.35 : missed ? 0.5 : 1, transition: "opacity 0.2s",
-              }}>
-                {pad.emoji}
-              </div>
-            );
-          })}
+          <canvas
+            ref={canvasRef}
+            width={800}
+            height={30 + LANE_IDS.length * 38}
+            style={{ width: "100%", height: "100%", display: "block" }}
+          />
 
           {feedback && playing && (
             <div key={feedback.key} className="fade-in" style={{
               position: "absolute", left: `${HIT_X - 30}px`, top: "4px",
               fontWeight: 900, fontSize: "0.95rem", color: feedback.color, textShadow: `0 0 12px ${feedback.color}80`,
+              pointerEvents: "none",
             }}>
               {feedback.text}
             </div>
           )}
 
           {!playing && !done && (
-            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
               <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>Presiona "▶ Tocar" para empezar</span>
             </div>
           )}

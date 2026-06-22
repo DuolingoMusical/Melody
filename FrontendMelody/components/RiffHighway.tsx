@@ -101,6 +101,8 @@ export function RiffHighway({ pitch }: { pitch: PitchState }) {
   const tickRef  = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const judgementsRef = React.useRef<Judgement[]>(judgements);
   judgementsRef.current = judgements;
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const nowRef = React.useRef(0);
   const holdStatsRef = React.useRef<{ correct: number; total: number }[]>(notes.map(() => ({ correct: 0, total: 0 })));
   const feedbackKeyRef = React.useRef(0);
 
@@ -125,6 +127,7 @@ export function RiffHighway({ pitch }: { pitch: PitchState }) {
     if (tickRef.current) clearInterval(tickRef.current);
     tickRef.current = setInterval(() => {
       const elapsed = (performance.now() - startRef.current) / 1000;
+      nowRef.current = elapsed;
       setNow(elapsed);
       if (elapsed > totalSec + HIT_WINDOW + 0.3) {
         setDone(true); setPlaying(false);
@@ -196,6 +199,106 @@ export function RiffHighway({ pitch }: { pitch: PitchState }) {
   const laneHeight = 34;
   const highwayHeight = 20 + STRING_ORDER.length * laneHeight;
 
+  // Render loop using Canvas
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId: number;
+
+    const render = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw lanes
+      STRING_ORDER.forEach((sid, li) => {
+        const y = 20 + li * laneHeight;
+        ctx.fillStyle = `${STRING_COLOR[sid]}30`;
+        ctx.fillRect(0, y, canvas.width, 1);
+        
+        ctx.fillStyle = STRING_COLOR[sid];
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillText(STRING_LABEL[sid], 8, y - 4);
+      });
+
+      // Draw impact line
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
+      ctx.shadowColor = "rgba(255,255,255,0.5)";
+      ctx.shadowBlur = 10;
+      ctx.fillRect(HIT_X, 0, 2, canvas.height);
+      ctx.shadowBlur = 0;
+
+      // Draw notes
+      notes.forEach((n, i) => {
+        const laneIdx = STRING_ORDER.indexOf(n.string);
+        const color = STRING_COLOR[n.string];
+        const xStart = HIT_X + (n.time - nowRef.current) * PX_PER_SEC;
+        const xEnd = HIT_X + (n.endTime - nowRef.current) * PX_PER_SEC;
+        
+        if (xEnd < -40 || xStart > canvas.width) return;
+        
+        const y = 20 + laneIdx * laneHeight;
+        const judgement = judgementsRef.current[i];
+        const dimmed = judgement === "perfect" || judgement === "good";
+        const missed = judgement === "miss";
+        const isSustain = n.dur > SUSTAIN_THRESHOLD;
+
+        ctx.globalAlpha = dimmed ? 0.35 : missed ? 0.5 : 1;
+        const strokeColor = missed ? "#ef4444" : color;
+
+        if (!isSustain) {
+          ctx.beginPath();
+          ctx.arc(xStart, y, 15, 0, 2 * Math.PI);
+          ctx.fillStyle = missed ? "rgba(239,68,68,0.25)" : dimmed ? `${color}30` : color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = strokeColor;
+          ctx.stroke();
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "800 12.8px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(n.fret.toString(), xStart, y);
+        } else {
+          const width = Math.max(8, xEnd - xStart);
+          const crossed = Math.max(0, Math.min(width, HIT_X - xStart));
+          const currentlyMatching = pitch.isListening && pitch.note && notesMatch(pitch.note, n.note);
+
+          // Background
+          ctx.fillStyle = missed ? "rgba(239,68,68,0.2)" : `${color}25`;
+          ctx.beginPath();
+          ctx.roundRect(xStart, y - 13, width, 26, 8);
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = strokeColor;
+          ctx.stroke();
+
+          // Progress fill
+          if (crossed > 0 && !dimmed && !missed) {
+            ctx.fillStyle = currentlyMatching ? "#10b981" : "rgba(255,255,255,0.18)";
+            ctx.beginPath();
+            ctx.roundRect(xStart, y - 13, crossed, 26, 8);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "800 11px sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(n.fret.toString(), xStart + 4, y);
+        }
+      });
+
+      ctx.globalAlpha = 1;
+      animId = requestAnimationFrame(render);
+    };
+
+    animId = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(animId);
+  }, [notes, pitch.isListening, pitch.note]);
+
   return (
     <div className="fade-in">
       <p className="text-secondary mb-4" style={{ fontSize: "0.85rem" }}>
@@ -232,7 +335,7 @@ export function RiffHighway({ pitch }: { pitch: PitchState }) {
       </div>
 
       {pitch.error && (
-        <div style={{ background: "rgba(255,82,82,0.1)", border: "1px solid var(--red)", borderRadius: "var(--radius-sm)", padding: "10px 14px", marginBottom: "16px", color: "var(--red-light)", fontSize: "0.875rem" }}>
+        <div style={{ background: "var(--red-glow)", borderRadius: "var(--radius)", padding: "12px 18px", marginBottom: "16px", color: "var(--red)", fontSize: "0.875rem", fontWeight: 600 }}>
           {pitch.error}
         </div>
       )}
@@ -240,91 +343,27 @@ export function RiffHighway({ pitch }: { pitch: PitchState }) {
       {/* Highway */}
       <div className="card" style={{ padding: 0, overflow: "hidden", background: "#121212" }}>
         <div style={{ position: "relative", height: `${highwayHeight}px`, overflow: "hidden" }}>
-          {/* Carriles */}
-          {STRING_ORDER.map((sid, li) => (
-            <div key={sid} style={{
-              position: "absolute", left: 0, right: 0, top: `${20 + li * laneHeight}px`, height: "1px",
-              background: `${STRING_COLOR[sid]}30`,
-            }} />
-          ))}
-          {STRING_ORDER.map((sid, li) => (
-            <span key={`lbl-${sid}`} style={{
-              position: "absolute", left: "8px", top: `${20 + li * laneHeight - 9}px`, fontSize: "0.6rem",
-              color: STRING_COLOR[sid], fontWeight: 700,
-            }}>{STRING_LABEL[sid]}</span>
-          ))}
+          <canvas
+            ref={canvasRef}
+            width={800}
+            height={highwayHeight}
+            style={{ width: "100%", height: "100%", display: "block" }}
+          />
 
-          {/* Línea de impacto */}
-          <div style={{ position: "absolute", left: `${HIT_X}px`, top: 0, bottom: 0, width: "2px", background: "rgba(255,255,255,0.6)", boxShadow: "0 0 10px rgba(255,255,255,0.5)" }} />
-
-          {/* Notas */}
-          {notes.map((n, i) => {
-            const laneIdx = STRING_ORDER.indexOf(n.string);
-            const color = STRING_COLOR[n.string];
-            const xStart = HIT_X + (n.time - now) * PX_PER_SEC;
-            const xEnd = HIT_X + (n.endTime - now) * PX_PER_SEC;
-            if (xEnd < -40 || xStart > 760) return null;
-            const y = 20 + laneIdx * laneHeight;
-            const judgement = judgements[i];
-            const dimmed = judgement === "perfect" || judgement === "good";
-            const missed = judgement === "miss";
-            const isSustain = n.dur > SUSTAIN_THRESHOLD;
-
-            if (!isSustain) {
-              return (
-                <div key={i} style={{
-                  position: "absolute", left: `${xStart - 15}px`, top: `${y - 15}px`,
-                  width: "30px", height: "30px", borderRadius: "50%",
-                  background: missed ? "rgba(239,68,68,0.25)" : dimmed ? `${color}30` : color,
-                  border: `2px solid ${missed ? "var(--red)" : color}`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: "0.8rem", fontWeight: 800, color: "#fff",
-                  opacity: dimmed ? 0.35 : missed ? 0.5 : 1, transition: "opacity 0.2s",
-                }}>
-                  {n.fret}
-                </div>
-              );
-            }
-
-            // Nota sostenida: barra con relleno de progreso
-            const width = Math.max(8, xEnd - xStart);
-            const crossed = Math.max(0, Math.min(width, HIT_X - xStart));
-            const currentlyMatching = !!(pitch.isListening && pitch.note && notesMatch(pitch.note, n.note));
-            return (
-              <div key={i} style={{
-                position: "absolute", left: `${xStart}px`, top: `${y - 13}px`, width: `${width}px`, height: "26px",
-                borderRadius: "8px", overflow: "hidden",
-                background: missed ? "rgba(239,68,68,0.2)" : `${color}25`,
-                border: `2px solid ${missed ? "var(--red)" : color}`,
-                opacity: dimmed ? 0.4 : missed ? 0.5 : 1, transition: "opacity 0.2s",
-              }}>
-                {crossed > 0 && !dimmed && !missed && (
-                  <div style={{
-                    position: "absolute", left: 0, top: 0, bottom: 0, width: `${crossed}px`,
-                    background: currentlyMatching ? "var(--green)" : "rgba(255,255,255,0.18)",
-                    transition: "background 0.1s",
-                  }} />
-                )}
-                <div style={{ position: "absolute", left: "4px", top: 0, bottom: 0, display: "flex", alignItems: "center", fontSize: "0.7rem", fontWeight: 800, color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,0.6)" }}>
-                  {n.fret}
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Feedback flotante */}
+          {/* Feedback flotante (aún sobre DOM para usar text-shadow CSS y transiciones fácilmente, es solo un elemento) */}
           {feedback && playing && (
             <div key={feedback.key} className="fade-in" style={{
               position: "absolute", left: `${HIT_X - 30}px`, top: "2px",
               fontWeight: 900, fontSize: "1rem", color: feedback.color,
               textShadow: `0 0 12px ${feedback.color}80`,
+              pointerEvents: "none",
             }}>
               {feedback.text}
             </div>
           )}
 
           {!playing && !done && (
-            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
               <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>Presiona "▶ Tocar" para empezar</span>
             </div>
           )}

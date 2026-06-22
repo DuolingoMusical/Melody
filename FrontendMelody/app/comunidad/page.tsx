@@ -84,7 +84,7 @@ function ComunidadContent() {
 
     // Map ranking entries to format needed by table
     const rankingEntries: LeaderboardEntry[] = useMemo(() => {
-        return rawRankingEntries.map((r: any, idx: number) => ({
+        return rawRankingEntries.map((r: Record<string, any>, idx: number) => ({
             id: r.id ?? idx,
             user_id: r.user_id ?? 0,
             user_name: r.user_name ?? r.name ?? `Usuario #${r.user_id ?? idx}`,
@@ -169,7 +169,7 @@ function ComunidadContent() {
                                     {memberships.length === 0 ? (
                                         <span className="text-muted text-sm">No perteneces a ninguna comunidad aún.</span>
                                     ) : (
-                                        memberships.map((m: any) => (
+                                        memberships.map((m: Record<string, any>) => (
                                             <button
                                                 key={m.community_id}
                                                 className={`pill ${selectedCommunityId === m.community_id ? 'active' : ''}`}
@@ -226,7 +226,7 @@ function ComunidadContent() {
                                 {memberships.length === 0 ? (
                                     <span className="text-muted text-sm">No perteneces a ninguna comunidad aún. Únete a una en la pestaña "Comunidades".</span>
                                 ) : (
-                                    memberships.map((m: any) => (
+                                    memberships.map((m: Record<string, any>) => (
                                         <button
                                             key={m.community_id}
                                             className={`pill ${selectedCommunityId === m.community_id ? 'active' : ''}`}

@@ -131,7 +131,7 @@ export default function AdminPage() {
         <div className="nav-brand">
           <div className="nav-brand-icon"><Icon name="music-note" size={22} /></div>
           <span className="nav-brand-name">Melody<span>Path</span>{" "}
-            <span style={{ fontSize: "0.7rem", background: "var(--accent-glow)", color: "var(--accent-light)", padding: "2px 8px", borderRadius: "99px", border: "1px solid var(--accent)" }}>ADMIN</span>
+            <span style={{ fontSize: "0.7rem", background: "var(--accent)", color: "#000", padding: "4px 10px", borderRadius: "9999px", fontWeight: 700 }}>ADMIN</span>
           </span>
         </div>
         <div className="nav-right">

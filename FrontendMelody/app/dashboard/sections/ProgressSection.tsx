@@ -25,16 +25,12 @@ import {
   Bar,
 } from "recharts";
 import api, { progressAPI } from "../../../lib/api";
+import { useRanking, useUserBadges } from "../../../hooks/useQueries";
+import { useCountUp } from "../../../hooks/useCountUp";
 
 interface ProgressSectionProps {
   stats: any;
   user: any;
-  ranking: any[];
-  badges: any[];
-  xpCount: number;
-  streakCount: number;
-  lessonsCount: number;
-  accuracyCount: number;
   Sk: (props: { w?: string; h?: string; mb?: string; r?: string }) => JSX.Element;
 }
 
@@ -83,7 +79,7 @@ const CertificatesGrid = ({
   return (
     <div
       className="card mt-4 fade-in-up"
-      style={{ border: "1px solid var(--border)" }}
+      style={{  }}
     >
       <h3
         className="section-title mb-3"
@@ -124,8 +120,7 @@ const CertificatesGrid = ({
               style={{
                 padding: "14px",
                 borderRadius: "var(--radius-sm)",
-                background: c.unlocked ? `${color}10` : "var(--bg-secondary)",
-                border: `1px solid ${c.unlocked ? color : "var(--border)"}`,
+                background: c.unlocked ? `${color}15` : "var(--bg-card)",
                 opacity: c.unlocked ? 1 : 0.7,
               }}
             >
@@ -230,15 +225,16 @@ const CertificatesGrid = ({
 export const ProgressSection = ({
   stats,
   user,
-  ranking,
-  badges,
-  xpCount,
-  streakCount,
-  lessonsCount,
-  accuracyCount,
   Sk,
 }: ProgressSectionProps) => {
   const router = useRouter();
+  const { data: ranking = [] } = useRanking({ enabled: true });
+  const { data: badges = [] } = useUserBadges({ enabled: true });
+
+  const xpCount       = useCountUp(stats?.xp ?? 0,                  1400, !!stats);
+  const streakCount   = useCountUp(stats?.streak ?? 0,               1000, !!stats);
+  const lessonsCount  = useCountUp(stats?.completed_lessons ?? 0,    1200, !!stats);
+  const accuracyCount = useCountUp(stats?.accuracy_percent ?? 0,     1300, !!stats);
   const [historyData, setHistoryData] = React.useState<any[]>([]);
   const [reminders, setReminders] = React.useState<any[]>([]);
   const [showReminderForm, setShowReminderForm] = React.useState(false);
@@ -416,12 +412,12 @@ export const ProgressSection = ({
                 label: "Precisión",
               },
               {
-                icon: <FiBook size={18} color="var(--cyan)" />,
+                icon: <FiBook size={18} color="var(--accent)" />,
                 value: lessonsCount,
                 label: "Lecciones",
               },
               {
-                icon: <FiTarget size={18} color="var(--cyan-light)" />,
+                icon: <FiTarget size={18} color="var(--accent)" />,
                 value: stats.total_exercises,
                 label: "Ejercicios",
               },
@@ -473,7 +469,7 @@ export const ProgressSection = ({
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="var(--border)"
+                  stroke="var(--bg-elevated)"
                   vertical={false}
                 />
                 <XAxis
@@ -496,7 +492,7 @@ export const ProgressSection = ({
                 <Tooltip
                   contentStyle={{
                     background: "var(--bg-card)",
-                    border: "1px solid var(--border)",
+                    
                     borderRadius: "10px",
                     color: "var(--text-primary)",
                     fontSize: "0.82rem",
@@ -540,7 +536,7 @@ export const ProgressSection = ({
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="var(--border)"
+                  stroke="var(--bg-elevated)"
                   vertical={false}
                 />
                 <XAxis
@@ -563,7 +559,7 @@ export const ProgressSection = ({
                 <Tooltip
                   contentStyle={{
                     background: "var(--bg-card)",
-                    border: "1px solid var(--border)",
+                    
                     borderRadius: "10px",
                     color: "var(--text-primary)",
                     fontSize: "0.82rem",
@@ -572,7 +568,7 @@ export const ProgressSection = ({
                 />
                 <Bar
                   dataKey="lecciones"
-                  fill="var(--cyan)"
+                  fill="var(--accent)"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={36}
                 />
@@ -647,7 +643,7 @@ export const ProgressSection = ({
               >
                 <div className="stat-card">
                   <div className="stat-icon">
-                    <FiUsers size={18} color="var(--cyan-light)" />
+                    <FiUsers size={18} color="var(--accent)" />
                   </div>
                   <div
                     className="stat-value"
@@ -663,7 +659,7 @@ export const ProgressSection = ({
                 </div>
                 <div className="stat-card">
                   <div className="stat-icon">
-                    <FiTrendingUp size={18} color="var(--cyan)" />
+                    <FiTrendingUp size={18} color="var(--accent)" />
                   </div>
                   <div
                     className="stat-value"
@@ -777,7 +773,7 @@ export const ProgressSection = ({
             className="card fade-in-up delay-5"
             style={{
               marginTop: "16px",
-              border: "1px solid var(--border)",
+              
               background: "var(--bg-secondary)",
             }}
           >
@@ -1231,7 +1227,7 @@ h1{font-size:2rem;color:#7c3aed;margin-bottom:4px}
                       gap: "10px",
                       padding: "10px 14px",
                       background: "var(--bg-card)",
-                      border: "1px solid var(--border)",
+                      
                       borderRadius: "10px",
                       opacity: r.is_active ? 1 : 0.5,
                     }}

@@ -40,7 +40,7 @@ function Stars({ filled }: { filled: boolean }) {
   return (
     <div style={{ display: "flex", gap: "2px", justifyContent: "center", marginTop: "6px" }}>
       {[0, 1, 2].map(i => (
-        <span key={i} style={{ fontSize: "0.7rem", color: filled ? "#f59e0b" : "var(--border-light)" }}>★</span>
+        <span key={i} style={{ fontSize: "0.7rem", color: filled ? "#f59e0b" : "var(--bg-elevated)" }}>★</span>
       ))}
     </div>
   );
@@ -76,7 +76,7 @@ export function LessonPath({ lessons, isLocked, onOpen, onLockedAttempt }: Lesso
       <div style={{ position: "relative", width: `${totalWidth}px`, height: `${totalHeight}px`, minWidth: "100%" }}>
         {/* Línea del camino */}
         <svg width={totalWidth} height={totalHeight} style={{ position: "absolute", top: 0, left: 0 }}>
-          <path d={linePath} fill="none" stroke="var(--border-light)" strokeWidth={4} strokeLinecap="round" />
+          <path d={linePath} fill="none" stroke="var(--bg-elevated)" strokeWidth={4} strokeLinecap="round" />
         </svg>
 
         {/* Nodos */}
@@ -111,7 +111,7 @@ export function LessonPath({ lessons, isLocked, onOpen, onLockedAttempt }: Lesso
           const levelColor = LEVEL_COLOR[lesson.level || ""] || "var(--accent)";
 
           const bg     = locked ? "var(--bg-secondary)" : completed ? "var(--green)" : isCurrent ? "var(--accent)" : "var(--bg-card)";
-          const border = locked ? "var(--border)" : completed ? "var(--green)" : isCurrent ? "var(--accent-light)" : levelColor;
+          const border = locked ? "var(--bg-elevated)" : completed ? "var(--green)" : isCurrent ? "var(--accent-light)" : levelColor;
           const textColor = locked ? "var(--text-muted)" : (completed || isCurrent) ? "#fff" : "var(--text-primary)";
 
           return (
@@ -119,9 +119,9 @@ export function LessonPath({ lessons, isLocked, onOpen, onLockedAttempt }: Lesso
               {isCurrent && (
                 <div style={{
                   position: "absolute", top: "-30px", left: "50%", transform: "translateX(-50%)",
-                  fontSize: "0.62rem", fontWeight: 700, color: "var(--accent-light)",
-                  background: "var(--accent-glow)", border: "1px solid var(--accent)",
-                  borderRadius: "20px", padding: "2px 8px", whiteSpace: "nowrap",
+                  fontSize: "0.62rem", fontWeight: 700, color: "#000",
+                  background: "var(--accent)",
+                  borderRadius: "9999px", padding: "4px 10px", whiteSpace: "nowrap",
                   animation: "pulse 2s infinite",
                 }}>
                   {num === 1 ? "🏠 Empezando" : "▶ Sigue aquí"}

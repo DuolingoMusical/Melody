@@ -15,7 +15,7 @@ export default function ReportsSection() {
   const fetchPreview = async () => {
     setPreviewLoading(true);
     const d = await apiFetch("/admin-panel/report/export/?export_format=json")
-      .then(r => r.json()).catch(() => null);
+      .then(r => r.json()).catch(() => null as any);
     setPreview(d); setPreviewLoading(false);
   };
   useEffect(() => { fetchPreview(); }, []);

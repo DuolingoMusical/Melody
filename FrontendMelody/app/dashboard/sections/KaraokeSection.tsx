@@ -123,7 +123,7 @@ export function KaraokeSection({ pitch }: { pitch: PitchState }) {
 
   const accuracy    = karTotal > 0 ? Math.round((karScore / karTotal) * 100) : 0;
   const rating      = accuracy >= 90 ? "PERFECTO" : accuracy >= 70 ? "EXCELENTE" : accuracy >= 50 ? "BUENO" : accuracy >= 30 ? "REGULAR" : "SIGUE PRACTICANDO";
-  const ratingColor = accuracy >= 90 ? "var(--accent)"  : accuracy >= 70 ? "var(--cyan)"   : accuracy >= 50 ? "var(--gold)" : accuracy >= 30 ? "var(--gold)" : "var(--red)";
+  const ratingColor = accuracy >= 90 ? "var(--accent)"  : accuracy >= 70 ? "var(--accent)"   : accuracy >= 50 ? "var(--gold)" : accuracy >= 30 ? "var(--gold)" : "var(--red)";
 
   const Sk = ({ h = "70px" }: { h?: string }) => (
     <div style={{ height: h, borderRadius: "var(--radius-xs)", background: "var(--bg-secondary)", animation: "pulse 1.5s ease-in-out infinite" }} />
@@ -178,8 +178,8 @@ export function KaraokeSection({ pitch }: { pitch: PitchState }) {
                       className="card"
                       style={{
                         textAlign:"left",cursor:"pointer",padding:"12px 14px",
-                        border: isSelected ? "2px solid var(--accent)" : "1px solid var(--border)",
-                        borderLeftColor: levelColor, borderLeftWidth:"3px", borderLeftStyle:"solid",
+                        outline: isSelected ? "2px solid var(--accent)" : "none",
+                        outlineOffset: isSelected ? "-2px" : "0",
                         background: isSelected ? "var(--accent-glow)" : "var(--bg-card)",
                         transition:"all 0.2s",
                       }}>
@@ -202,9 +202,9 @@ export function KaraokeSection({ pitch }: { pitch: PitchState }) {
       })()}
 
       {/* Main karaoke display */}
-      <div className="card" style={{background:"var(--bg-primary)",border:"1px solid var(--border)",overflow:"hidden"}}>
+      <div className="card" style={{background:"var(--bg-primary)",overflow:"hidden"}}>
         {/* Title bar */}
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 18px",borderBottom:"1px solid var(--border)"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 18px",}}>
           <div>
             <div style={{fontFamily:"var(--font-display)",fontSize:"1.1rem",fontWeight:800}}>{song?.title}</div>
             <div style={{fontSize:"0.75rem",color:"var(--text-muted)"}}>{song?.artist}</div>
@@ -251,8 +251,8 @@ export function KaraokeSection({ pitch }: { pitch: PitchState }) {
         <div style={{padding:"20px 18px",minHeight:"140px",display:"flex",flexDirection:"column",justifyContent:"center",textAlign:"center"}}>
           {!karActive && !karDone && (
             <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"14px"}}>
-              <div style={{width:"56px",height:"56px",borderRadius:"50%",background:"var(--cyan-glow)",border:"1px solid var(--cyan)",display:"flex",alignItems:"center",justifyContent:"center"}}>
-                <FiMusic size={24} color="var(--cyan)"/>
+              <div style={{width:"56px",height:"56px",borderRadius:"50%",background:"var(--accent-glow-strong)",display:"flex",alignItems:"center",justifyContent:"center"}}>
+                <FiMusic size={24} color="var(--accent)"/>
               </div>
               <div style={{display:"flex",gap:"8px"}}>
                 {song?.difficulty && <span className="badge badge-muted" style={{fontSize:"0.65rem"}}>{song.difficulty}</span>}
@@ -286,10 +286,9 @@ export function KaraokeSection({ pitch }: { pitch: PitchState }) {
                   const isCur = i === karNote, isPast = i < karNote;
                   return (
                     <span key={i} style={{
-                      padding:"4px 10px",borderRadius:"var(--radius-xs)",fontSize:"0.75rem",fontWeight:700,
-                      background: isCur ? "var(--cyan)" : isPast ? "var(--accent-glow)" : "var(--bg-secondary)",
-                      color:      isCur ? "#fff"    : isPast ? "var(--accent)"              : "var(--text-muted)",
-                      border:     isCur ? "1px solid var(--cyan-light)" : "1px solid transparent",
+                      padding:"6px 12px",borderRadius:"9999px",fontSize:"0.75rem",fontWeight:700,
+                      background: isCur ? "var(--accent)" : isPast ? "var(--accent-glow)" : "var(--bg-elevated)",
+                      color:      isCur ? "#000"    : isPast ? "var(--accent)"              : "var(--text-muted)",
                       transform:  isCur ? "scale(1.15)" : "scale(1)",
                       transition:"all 0.15s",
                     }}>{n}</span>
@@ -304,7 +303,7 @@ export function KaraokeSection({ pitch }: { pitch: PitchState }) {
                   {pitch.note || "—"}
                 </span>
                 <span style={{fontSize:"0.7rem",color:"var(--text-muted)"}}>Objetivo:</span>
-                <span style={{fontSize:"1.5rem",fontWeight:900,fontFamily:"var(--font-display)",color:"var(--cyan-light)"}}>
+                <span style={{fontSize:"1.5rem",fontWeight:900,fontFamily:"var(--font-display)",color:"var(--accent)"}}>
                   {currentLine.notes[karNote] || "—"}
                 </span>
               </div>

@@ -135,9 +135,9 @@ export const MetronomeSection = ({ metronome }: MetronomeSectionProps) => (
                 metronome.isPlaying && metronome.beat === i
                   ? i === 0
                     ? "var(--accent)"
-                    : "var(--cyan)"
+                    : "var(--accent)"
                   : "var(--bg-secondary)",
-              border: `2px solid ${i === 0 ? "var(--accent)" : "var(--cyan)"}`,
+              border: `2px solid ${i === 0 ? "var(--accent)" : "var(--accent)"}`,
               transition: "all 0.1s",
               transform:
                 metronome.isPlaying && metronome.beat === i

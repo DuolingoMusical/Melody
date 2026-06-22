@@ -36,9 +36,8 @@ export default function BadgeGallery({ badges, userBadges, progressMap, loading 
         return (
           <div key={badge.id} style={{
             padding: "1rem",
-            borderRadius: 12,
-            background: earned ? "rgba(124,58,237,0.12)" : "var(--bg-secondary)",
-            border: earned ? "1px solid var(--accent, #7c3aed)" : "1px solid var(--border-color, #333)",
+            borderRadius: "var(--radius)",
+            background: earned ? "var(--accent-glow)" : "var(--bg-card)",
             textAlign: "center",
             opacity: earned ? 1 : 0.5,
             transition: "all 0.2s",

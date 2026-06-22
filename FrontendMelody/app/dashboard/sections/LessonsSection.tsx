@@ -13,26 +13,37 @@ import {
 } from "react-icons/fi";
 import { Icon } from "../../../components/Icon";
 import { LessonPath } from "../../../components/LessonPath";
+import { useQueryClient } from "@tanstack/react-query";
+import { useLessons } from "../../../hooks/useQueries";
+import { lessonsAPI } from "../../../lib/api";
 
 interface LessonsSectionProps {
-  lessons: any[];
-  activeLesson: any;
-  setActiveLesson: (l: any) => void;
-  handleCompleteLesson: (id: number) => void;
   setActive: (id: string) => void;
   user: any;
   Sk: (props: { w?: string; h?: string; mb?: string; r?: string }) => JSX.Element;
 }
 
 export const LessonsSection = ({
-  lessons,
-  activeLesson,
-  setActiveLesson,
-  handleCompleteLesson,
   setActive,
   user,
   Sk,
 }: LessonsSectionProps) => {
+  const queryClient = useQueryClient();
+  const { data: lessons = [] } = useLessons({ enabled: true });
+  const [activeLesson, setActiveLesson] = React.useState<any | null>(null);
+  
+  const handleCompleteLesson = async (id: number) => {
+    try {
+      const res = await lessonsAPI.complete(id);
+      const data = res.data;
+      toast.success(data.message || `¡Lección completada! +${data.xp_earned} XP`);
+      queryClient.invalidateQueries({ queryKey: ["lessons"] });
+      queryClient.invalidateQueries({ queryKey: ["progress", "stats"] });
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || "Error al completar lección");
+    }
+  };
+
   const [videoLoaded, setVideoLoaded] = React.useState(false);
   const [lessonsView, setLessonsView] = React.useState<"ruta" | "lista">("ruta");
 
@@ -61,7 +72,7 @@ export const LessonsSection = ({
       activeLesson.level === "beginner"
         ? "var(--green)"
         : activeLesson.level === "intermediate"
-        ? "var(--cyan)"
+        ? "var(--accent)"
         : "var(--accent-light)";
     const levelBadge =
       activeLesson.level === "beginner"
@@ -90,7 +101,7 @@ export const LessonsSection = ({
                 marginBottom: "20px",
                 borderRadius: "var(--radius)",
                 overflow: "hidden",
-                border: "1px solid var(--border)",
+                
                 boxShadow: "var(--shadow-glow)",
               }}
             >
@@ -101,7 +112,7 @@ export const LessonsSection = ({
                   display: "flex",
                   alignItems: "center",
                   gap: "10px",
-                  borderBottom: "1px solid var(--border)",
+                  
                 }}
               >
                 <div style={{ display: "flex", gap: "6px" }}>
@@ -234,8 +245,7 @@ export const LessonsSection = ({
             <p
               className="text-secondary mb-4"
               style={{
-                borderLeft: `3px solid ${levelColor}`,
-                paddingLeft: "12px",
+                paddingLeft: "0px",
               }}
             >
               {activeLesson.description}
@@ -624,7 +634,7 @@ export const LessonsSection = ({
                           justifyContent: "center",
                         }}
                       >
-                        <FiBook size={32} color="var(--border-light)" />
+                        <FiBook size={32} color="var(--bg-elevated)" />
                       </div>
                     )}
 

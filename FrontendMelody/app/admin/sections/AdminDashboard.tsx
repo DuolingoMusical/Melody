@@ -55,10 +55,10 @@ export default function AdminDashboard({ stats, platformStats, currentUser }: { 
                   <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-elevated)" vertical={false} />
               <XAxis dataKey="fecha" tick={{ fill: "var(--text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "10px", color: "var(--text-primary)", fontSize: "0.82rem" }} />
+              <Tooltip contentStyle={{ background: "var(--bg-card)",  borderRadius: "10px", color: "var(--text-primary)", fontSize: "0.82rem" }} />
               <Area type="monotone" dataKey="usuarios" stroke="#10B981" strokeWidth={2.5} fill="url(#adminGrad)" dot={{ fill: "#34D399", strokeWidth: 0, r: 4 }} />
             </AreaChart>
           </ResponsiveContainer>
@@ -93,7 +93,7 @@ export default function AdminDashboard({ stats, platformStats, currentUser }: { 
             { hu: "HU-025", desc: "Estadísticas de uso", done: true },
             { hu: "HU-026", desc: "Gestión de comunidades", done: true },
           ].map((hu, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 12px", background: "var(--bg-secondary)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 12px", background: "var(--bg-secondary)", borderRadius: "var(--radius-sm)",  }}>
               <span className="badge badge-accent">{hu.hu}</span>
               <span style={{ fontSize: "0.82rem" }}>{hu.desc}</span>
               <span style={{ color: "var(--green)" }}>✓</span>

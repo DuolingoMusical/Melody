@@ -1,4 +1,4 @@
-/* ── Landing Page — Minimalist Dark ────────────────────── */
+/* ── Landing Page — Spotify Dark Style ──────────────────── */
 
 .landing-hero {
   min-height: 100vh;
@@ -8,21 +8,20 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 120px 24px 80px;
+  padding: 120px 24px 100px;
   position: relative;
   overflow: hidden;
 }
 
-/* Subtle radial noise/vignette — no colorful blobs */
+/* Subtle vignette only — no colorful blobs */
 .landing-hero::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.02), transparent);
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.025), transparent);
   pointer-events: none;
 }
 
-/* Remove colored orbs — replaced by pure neutral */
 .landing-orb-1,
 .landing-orb-2,
 .landing-orb-3 {
@@ -34,49 +33,48 @@
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 100;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   padding: 0 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
+  height: 64px;
   transition: all 0.2s ease;
 }
 .landing-nav.scrolled {
-  background: rgba(18,18,18,0.9);
-  border-bottom: 1px solid var(--border);
+  background: rgba(18,18,18,0.92);
 }
 
-/* ── Badge (pill label above hero headline) ─────────────── */
+/* ── Badge (pill above hero headline) ───────────────────── */
 .landing-badge {
   display: inline-flex; align-items: center; gap: 8px;
-  padding: 5px 14px; border-radius: 999px;
-  border: 1px solid var(--border-light);
-  background: transparent;
-  font-size: 0.75rem; color: var(--text-secondary);
-  margin-bottom: 28px; font-weight: 500; letter-spacing: 0.02em;
+  padding: 6px 16px; border-radius: 9999px;
+  background: var(--bg-elevated);
+  font-size: 0.78rem; color: var(--text-primary);
+  margin-bottom: 28px; font-weight: 600; letter-spacing: 0.01em;
 }
 
 /* ── Hero text ──────────────────────────────────────────── */
 .landing-h1 {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 6vw, 5rem);
-  font-weight: 800; line-height: 1.08; letter-spacing: -0.03em;
-  margin-bottom: 24px; max-width: 780px;
-  color: #F8F9FA;
+  font-size: clamp(2.6rem, 6vw, 5.2rem);
+  font-weight: 800; line-height: 1.05; letter-spacing: -0.03em;
+  margin-bottom: 24px; max-width: 800px;
+  color: #FFFFFF;
 }
 
 .landing-subtitle {
-  font-size: clamp(0.95rem, 2vw, 1.1rem);
-  color: #A0A0B0;
-  line-height: 1.75;
-  max-width: 520px; margin-bottom: 40px;
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  color: #B3B3B3;
+  line-height: 1.7;
+  max-width: 540px; margin-bottom: 40px;
 }
 
-/* ── Section H2 (used in instruments, features, flow) ─── */
+/* ── Section H2 ─────────────────────────────────────────── */
 .landing-h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem,4vw,3rem);
+  font-size: clamp(2rem,4vw,3.2rem);
   font-weight: 800;
   margin-bottom: 16px;
   color: var(--text-primary);
@@ -87,87 +85,86 @@
   font-size: 0.75rem;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--text-muted);
-  font-weight: 600;
-  margin-bottom: 12px;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 14px;
 }
 
 .landing-section-sub {
   color: var(--text-secondary);
-  max-width: 500px;
-  margin: 0 auto 60px;
+  max-width: 520px;
+  margin: 0 auto 64px;
   line-height: 1.7;
+  font-size: 1.05rem;
 }
 
 /* ── Stats bar ──────────────────────────────────────────── */
 .landing-stats-bar {
-  display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;
-  padding: 20px 48px; border-radius: var(--radius);
+  display: flex; gap: 48px; flex-wrap: wrap; justify-content: center;
+  padding: 28px 56px; border-radius: var(--radius);
   background: var(--bg-card);
-  border: 1px solid var(--border);
 }
 .landing-stat-value {
   font-family: var(--font-display);
-  font-size: 1.8rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 800;
   color: var(--text-primary);
 }
 .landing-stat-label {
   font-size: 0.78rem;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 4px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-/* ── Sections ───────────────────────────────────────────── */
+/* ── Sections (no border-top, just bg difference) ──────── */
 .landing-section-instruments {
-  padding: 100px 24px;
+  padding: 110px 24px;
   background: #121212;
   text-align: center;
-  border-top: 1px solid var(--border);
 }
 
 .landing-section-features {
-  padding: 100px 24px;
-  background: #1a1a1a;
-  border-top: 1px solid var(--border);
+  padding: 110px 24px;
+  background: #181818;
 }
 
 .landing-section-flow {
-  padding: 100px 24px;
+  padding: 110px 24px;
   background: #121212;
   text-align: center;
-  border-top: 1px solid var(--border);
 }
 
 .landing-section-cta {
-  padding: 100px 24px;
-  background: #1a1a1a;
+  padding: 110px 24px;
+  background: #181818;
   text-align: center;
   position: relative;
-  border-top: 1px solid var(--border);
 }
 
-/* ── CTA ─────────────────────────────────────────────── */
+/* ── CTA ────────────────────────────────────────────────── */
 .landing-cta-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem,5vw,3.5rem);
+  font-size: clamp(2.2rem,5vw,3.6rem);
   font-weight: 800;
   margin: 20px 0;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   letter-spacing: -0.02em;
   position: relative;
   z-index: 1;
 }
 .landing-cta-sub {
   color: var(--text-secondary);
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   margin-bottom: 40px;
   position: relative;
   z-index: 1;
 }
 .landing-cta-footer {
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   margin-top: 16px;
   position: relative;
   z-index: 1;
@@ -175,66 +172,71 @@
 
 /* ── Footer ─────────────────────────────────────────────── */
 .landing-footer {
-  padding: 28px 40px;
+  padding: 32px 40px;
   background: #121212;
-  border-top: 1px solid var(--border);
   display: flex; justify-content: space-between; align-items: center;
   flex-wrap: wrap; gap: 12px;
 }
 
-/* ── CTA Buttons ────────────────────────────────────────── */
+/* ── CTA Buttons (Spotify pill style) ───────────────────── */
 .landing-btn-primary {
-  padding: 13px 30px; border-radius: var(--radius-sm);
+  padding: 16px 40px; border-radius: 9999px;
   background: var(--accent);
-  color: #ffffff; text-decoration: none;
-  font-weight: 600; font-size: 0.95rem;
+  color: #000000; text-decoration: none;
+  font-weight: 700; font-size: 1rem;
   transition: var(--transition);
-  display: inline-flex; align-items: center; gap: 8px;
-  letter-spacing: -0.01em;
+  display: inline-flex; align-items: center; gap: 10px;
+  letter-spacing: 0.01em;
 }
 .landing-btn-primary:hover {
   background: var(--accent-light);
+  transform: scale(1.05);
 }
+.landing-btn-primary:active { transform: scale(0.98); }
 
 .landing-btn-secondary {
-  padding: 13px 30px; border-radius: var(--radius-sm);
-  border: 1px solid var(--border-light);
-  color: var(--text-secondary); text-decoration: none;
-  font-weight: 400; font-size: 0.95rem;
+  padding: 14px 32px; border-radius: 9999px;
   background: transparent;
+  color: var(--text-primary); text-decoration: none;
+  font-weight: 600; font-size: 0.95rem;
   transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 8px;
 }
 .landing-btn-secondary:hover {
-  background: var(--bg-card);
-  color: var(--text-primary);
-  border-color: var(--text-muted);
+  background: var(--bg-card-hover);
+  transform: scale(1.04);
 }
 
-/* ── Instrument showcase cards (landing) ─────────────────── */
-.instrument-card {
-  padding: 32px 20px;
+/* ── Instrument showcase cards (landing) ───────────────── */
+.landing-instrument-card {
+  padding: 36px 24px;
   border-radius: var(--radius);
   background: var(--bg-card);
-  border: 1px solid var(--border);
   transition: var(--transition);
   cursor: default;
-  position: relative;
   text-align: center;
 }
-.instrument-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--cyan);
+.landing-instrument-card:hover {
   background: var(--bg-card-hover);
+  transform: translateY(-4px);
+}
+.landing-instrument-icon {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  color: var(--accent);
 }
 .instrument-name {
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   color: var(--text-primary);
 }
 .instrument-lessons {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
   font-weight: 500;
 }
@@ -243,50 +245,50 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 20px;
-  max-width: 900px;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
-/* ── Feature grid (landing) ───────────────────────────── */
+/* ── Feature grid (landing) ────────────────────────────── */
 .landing-feature-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 20px;
-  max-width: 1000px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 .feature-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  color: var(--accent);
 }
 .feature-title {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 700;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   color: var(--text-primary);
 }
 .feature-desc {
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
   line-height: 1.7;
   margin: 0;
 }
 
-/* ── Flow steps (landing) ─────────────────────────────── */
+/* ── Flow steps (landing) ──────────────────────────────── */
 .landing-flow-grid {
   display: flex;
   gap: 0;
   flex-wrap: wrap;
   justify-content: center;
-  max-width: 900px;
+  max-width: 1000px;
   margin: 0 auto;
 }
 .landing-flow-step-wrapper {
@@ -298,43 +300,43 @@
   flex-direction: column;
   align-items: center;
   padding: 24px 20px;
-  min-width: 140px;
+  min-width: 150px;
 }
 .landing-flow-icon {
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: var(--bg-card);
-  border: 1px solid var(--cyan);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   position: relative;
+  color: var(--accent);
 }
 .landing-flow-step-num {
   position: absolute;
   top: -4px;
   right: -4px;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--accent);
-  color: #ffffff;
-  font-size: 0.65rem;
+  color: #000000;
+  font-size: 0.7rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-weight: 800;
 }
 .landing-flow-title {
-  font-weight: 600;
-  font-size: 0.9rem;
-  margin-bottom: 4px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
   color: var(--text-primary);
 }
 .landing-flow-desc {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
   line-height: 1.5;
   text-align: center;
@@ -343,5 +345,49 @@
   font-size: 1.2rem;
   color: var(--text-muted);
   flex-shrink: 0;
-  padding: 0 4px;
+  padding: 0 8px;
+}
+
+/* ── Utility Classes added by Refactoring ── */
+.landing-wrapper {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+.flex-center-gap-10 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.flex-center-gap-12 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.text-primary-color {
+  color: var(--text-primary);
+}
+
+.flex-center-wrap-gap-14 {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 60px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  animation: pulse 2s infinite;
 }

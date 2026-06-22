@@ -87,8 +87,9 @@ function BreathingPacer() {
           <div style={{
             position: "absolute", inset: 0, margin: "auto", width: "180px", height: "180px",
             top: "50%", left: "50%", transform: `translate(-50%,-50%) scale(${scale})`,
-            borderRadius: "50%", background: "var(--bg-card-hover)",
-            border: "2px solid var(--cyan)", transition: "transform 0.1s linear",
+            borderRadius: "50%", background: "var(--bg-elevated)",
+            outline: "4px solid var(--accent)", outlineOffset: "-4px",
+            transition: "transform 0.1s linear",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             <div>
@@ -108,7 +109,7 @@ function BreathingPacer() {
           </button>
           {!running && (
             <select value={targetCycles} onChange={e => setTargetCycles(Number(e.target.value))}
-              className="btn btn-sm btn-secondary" style={{ background: "var(--bg-secondary)", color: "var(--text-primary)", border: "1px solid var(--border)" }}>
+              className="btn btn-sm btn-secondary" style={{ background: "var(--bg-secondary)", color: "var(--text-primary)",  }}>
               {[3, 4, 6, 8].map(n => <option key={n} value={n}>{n} ciclos</option>)}
             </select>
           )}
@@ -154,8 +155,9 @@ function TrillStep() {
     <div style={{ textAlign: "center" }}>
       <div style={{
         width: "120px", height: "120px", borderRadius: "50%", margin: "0 auto 18px",
-        background: "var(--bg-card-hover)",
-        border: "2px solid var(--cyan)", display: "flex", alignItems: "center", justifyContent: "center",
+        background: "var(--bg-elevated)",
+        outline: "4px solid var(--accent)", outlineOffset: "-4px",
+        display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: "2.2rem", animation: running ? "pulse 0.4s infinite" : "none",
       }}>
         💨
@@ -163,7 +165,7 @@ function TrillStep() {
       <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "14px" }}>
         {done ? "¡Listo! 15 segundos completados." : running ? `Sigue vibrando los labios… ${Math.ceil(DURATION - elapsed)}s` : "Presiona empezar y vibra los labios sin parar por 15 segundos."}
       </p>
-      <div style={{ height: "6px", background: "var(--border)", borderRadius: "99px", overflow: "hidden", marginBottom: "16px", maxWidth: "260px", margin: "0 auto 16px" }}>
+      <div style={{ height: "6px", background: "var(--bg-elevated)", borderRadius: "99px", overflow: "hidden", marginBottom: "16px", maxWidth: "260px", margin: "0 auto 16px" }}>
         <div style={{ width: `${pct}%`, height: "100%", background: "var(--accent)", transition: "width 0.1s" }} />
       </div>
       <button className={`btn btn-sm ${running ? "btn-secondary" : "btn-primary"}`} onClick={running ? stop : start}>
@@ -271,7 +273,7 @@ function ScaleStep({ pitch }: { pitch: PitchState }) {
             fontSize: "0.75rem", fontWeight: 700,
             background: i < idx ? "var(--green)" : i === idx && running ? "var(--accent)" : "var(--bg-secondary)",
             color: i <= idx ? "#fff" : "var(--text-muted)",
-            border: i === idx && running ? "2px solid var(--accent-light)" : "1px solid var(--border)",
+            border: i === idx && running ? "2px solid var(--accent-light)" : "1px solid var(--bg-elevated)",
             transform: i === idx && running ? "scale(1.15)" : "scale(1)",
             transition: "all 0.2s",
           }}>{n}</div>
@@ -354,9 +356,9 @@ export function VocalWarmupSection({ pitch }: { pitch: PitchState }) {
 
       {view === "breathing" ? <BreathingPacer /> : <WarmupRoutine pitch={pitch} />}
 
-      <div style={{ marginTop: "16px", padding: "12px 16px", background: "rgba(16,185,129,0.06)", border: "1px solid rgba(16,185,129,0.2)", borderRadius: "var(--radius-sm)" }}>
+      <div style={{ marginTop: "16px", padding: "14px 18px", background: "var(--bg-card)", borderRadius: "var(--radius)" }}>
         <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.7 }}>
-          💡 <strong style={{ color: "#10b981" }}>Consejo:</strong> Dedica 3-5 minutos a esto antes de cualquier sesión de canto o de práctica con un instrumento de viento. Tu voz (y tu oído) se cansan menos.
+          💡 <strong style={{ color: "var(--accent)" }}>Consejo:</strong> Dedica 3-5 minutos a esto antes de cualquier sesión de canto o de práctica con un instrumento de viento. Tu voz (y tu oído) se cansan menos.
         </p>
       </div>
     </div>

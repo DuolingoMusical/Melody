@@ -32,8 +32,8 @@ export function ReminderBanner({ streak }: { streak: number }) {
       {/* Streak protection banner — una vez al día */}
       {streak > 0 && !dismissedToday && (
         <div className="card fade-in-up" style={{
-          display: "flex", alignItems: "center", gap: "12px", padding: "12px 16px", marginBottom: "10px",
-          background: "rgba(255,176,32,0.08)", border: "1px solid rgba(255,176,32,0.3)",
+          display: "flex", alignItems: "center", gap: "12px", padding: "14px 18px", marginBottom: "10px",
+          background: "var(--gold-glow)",
         }}>
           <span style={{ fontSize: "1.4rem" }}>🔥</span>
           <p style={{ flex: 1, fontSize: "0.85rem", margin: 0, color: "var(--text-secondary)" }}>

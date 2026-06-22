@@ -108,7 +108,7 @@ export default function BadgeUnlockedModal({
                   <select 
                     value={selectedCommunity} 
                     onChange={e => setSelectedCommunity(Number(e.target.value))}
-                    style={{ padding: "8px", borderRadius: "6px", background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-base)", width: "100%" }}
+                    style={{ padding: "8px", borderRadius: "6px", background: "var(--bg-surface)",  color: "var(--text-base)", width: "100%" }}
                   >
                     <option value="" disabled>Selecciona una comunidad...</option>
                     {memberships.map(m => (
@@ -118,7 +118,7 @@ export default function BadgeUnlockedModal({
                   <textarea 
                     value={message}
                     onChange={e => setMessage(e.target.value)}
-                    style={{ padding: "8px", borderRadius: "6px", background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-base)", width: "100%", minHeight: "60px", resize: "none" }}
+                    style={{ padding: "8px", borderRadius: "6px", background: "var(--bg-surface)",  color: "var(--text-base)", width: "100%", minHeight: "60px", resize: "none" }}
                   />
                   <button 
                     className="btn btn-primary btn-sm" 

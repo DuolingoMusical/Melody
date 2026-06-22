@@ -6,14 +6,15 @@ import toast from "react-hot-toast";
 import { authAPI } from "../../lib/api";
 import Icon from "@/components/Icon";
 import { useAuthStore } from "../../store/useAuthStore";
-import { usePremiumStatus, useProcessPayment } from "../../hooks/usePremium";
+import { usePremiumStatus, useProcessPayment, PaymentResponse } from "../../hooks/usePremium";
+import styles from "./premium.module.css";
 
 export default function PremiumPage() {
   const router = useRouter();
   const { user, setUser } = useAuthStore();
   const [showCheckout, setShowCheckout] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [txResult, setTxResult] = useState<any>(null);
+  const [txResult, setTxResult] = useState<PaymentResponse | null>(null);
 
   // Card form state
   const [cardNumber, setCardNumber] = useState("");
@@ -91,35 +92,34 @@ export default function PremiumPage() {
   // ── Success screen ──
   if (success && txResult) {
     return (
-      <div className="flex-center" style={{ minHeight: "100vh", background: "var(--bg-primary)", color: "var(--text-primary)" }}>
-        <div style={{ textAlign: "center", maxWidth: "440px", padding: "48px 24px" }}>
-          <div style={{ fontSize: "4rem", marginBottom: "16px" }}><Icon name="celebration" size={56} color="var(--accent)" /></div>
-          <h1 className="font-display mb-2" style={{ fontSize: "1.8rem", color: "var(--text-primary)" }}>
+      <div className={styles.container}>
+        <div className={styles.successContainer}>
+          <div className={styles.successIcon}><Icon name="celebration" size={56} color="var(--accent)" /></div>
+          <h1 className={styles.successTitle}>
             ¡Bienvenido a Premium!
           </h1>
-          <p style={{ color: "var(--text-secondary)", marginBottom: "24px" }}>
+          <p className={styles.successMessage}>
             Tu pago fue procesado exitosamente. Ya tienes acceso completo a MelodyPath.
           </p>
-          <div className="card" style={{ padding: "16px 20px", textAlign: "left", marginBottom: "24px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", padding: "4px 0" }}>
-              <span style={{ color: "var(--text-muted)" }}>Monto</span>
-              <span style={{ fontWeight: 600 }}>{txResult.amount}</span>
+          <div className={`card ${styles.receiptCard}`}>
+            <div className={styles.receiptRow}>
+              <span className={styles.receiptLabel}>Monto</span>
+              <span className={styles.receiptValue}>{txResult.amount}</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", padding: "4px 0" }}>
-              <span style={{ color: "var(--text-muted)" }}>Tarjeta</span>
+            <div className={styles.receiptRow}>
+              <span className={styles.receiptLabel}>Tarjeta</span>
               <span>•••• {txResult.card_last4}</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", padding: "4px 0" }}>
-              <span style={{ color: "var(--text-muted)" }}>Transacción</span>
-              <span style={{ fontFamily: "monospace", fontSize: "0.78rem" }}>{txResult.transaction_id}</span>
+            <div className={styles.receiptRow}>
+              <span className={styles.receiptLabel}>Transacción</span>
+              <span className={styles.receiptMono}>{txResult.transaction_id}</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", padding: "4px 0" }}>
-              <span style={{ color: "var(--text-muted)" }}>Válido por</span>
+            <div className={styles.receiptRow}>
+              <span className={styles.receiptLabel}>Válido por</span>
               <span>{txResult.days_remaining} días</span>
             </div>
           </div>
-          <button className="btn btn-primary" onClick={() => router.push("/dashboard")}
-            style={{ padding: "12px 32px", fontSize: "0.95rem" }}>
+          <button className={`btn btn-primary ${styles.btnDashboard}`} onClick={() => router.push("/dashboard")}>
             Ir al Dashboard →
           </button>
         </div>
@@ -130,74 +130,69 @@ export default function PremiumPage() {
   // ── Checkout form modal ──
   if (showCheckout && !isPremium) {
     return (
-      <div className="flex-center" style={{ minHeight: "100vh", background: "var(--bg-primary)", color: "var(--text-primary)" }}>
-        <div className="w-full" style={{ maxWidth: "420px", padding: "24px" }}>
-          <div style={{ textAlign: "center", marginBottom: "24px" }}>
+      <div className="flex-center bg-primary text-primary min-h-screen">
+        <div className="w-full max-w-sm p-6">
+          <div className="text-center mb-6">
             <Icon name="card" size={32} color="var(--text-primary)" />
-            <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", margin: "8px 0 4px" }}>Checkout</h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem" }}>MelodyPath Premium — $9.99 USD / 30 días</p>
+            <h2 className="font-display text-xl my-2">Checkout</h2>
+            <p className="text-secondary text-sm">MelodyPath Premium — $9.99 USD / 30 días</p>
           </div>
 
-          <div className="card" style={{ padding: "24px", borderRadius: "16px" }}>
-            <div style={{ marginBottom: "16px" }}>
-              <label style={{ display: "block", fontSize: "0.78rem", color: "var(--text-secondary)", marginBottom: "6px" }}>Número de tarjeta</label>
+          <div className="card p-6 rounded-2xl">
+            <div className={styles.checkoutFormGroup}>
+              <label className={styles.checkoutLabel}>Número de tarjeta</label>
               <input type="text" placeholder="4242 4242 4242 4242" value={cardNumber}
                 onChange={e => setCardNumber(formatCardNumber(e.target.value))}
-                className="form-input" style={{ width: "100%", padding: "10px 12px", fontSize: "1rem", letterSpacing: "1px", fontFamily: "monospace" }} />
+                className={`form-input ${styles.checkoutInputMono}`} />
             </div>
 
-            <div style={{ marginBottom: "16px" }}>
-              <label style={{ display: "block", fontSize: "0.78rem", color: "var(--text-secondary)", marginBottom: "6px" }}>Nombre en la tarjeta</label>
+            <div className={styles.checkoutFormGroup}>
+              <label className={styles.checkoutLabel}>Nombre en la tarjeta</label>
               <input type="text" placeholder="Tu nombre" value={cardName}
                 onChange={e => setCardName(e.target.value)}
-                className="form-input" style={{ width: "100%", padding: "10px 12px", fontSize: "0.9rem" }} />
+                className={`form-input ${styles.checkoutInputSmall}`} />
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "24px" }}>
+            <div className={styles.checkoutGrid}>
               <div>
-                <label style={{ display: "block", fontSize: "0.78rem", color: "var(--text-secondary)", marginBottom: "6px" }}>Expiración</label>
+                <label className={styles.checkoutLabel}>Expiración</label>
                 <input type="text" placeholder="MM/AA" value={cardExpiry}
                   onChange={e => setCardExpiry(formatExpiry(e.target.value))}
-                  className="form-input" style={{ width: "100%", padding: "10px 12px", fontSize: "0.9rem", fontFamily: "monospace" }} />
+                  className={`form-input ${styles.checkoutInputSmallMono}`} />
               </div>
               <div>
-                <label style={{ display: "block", fontSize: "0.78rem", color: "var(--text-secondary)", marginBottom: "6px" }}>CVC</label>
+                <label className={styles.checkoutLabel}>CVC</label>
                 <input type="text" placeholder="123" value={cardCvc} maxLength={4}
                   onChange={e => setCardCvc(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                  className="form-input" style={{ width: "100%", padding: "10px 12px", fontSize: "0.9rem", fontFamily: "monospace" }} />
+                  className={`form-input ${styles.checkoutInputSmallMono}`} />
               </div>
             </div>
 
             {!isFormValid && (
-              <p style={{ fontSize: "0.75rem", color: "var(--red)", textAlign: "center", marginBottom: "12px", marginTop: "-8px" }}>
+              <p className={styles.checkoutError}>
                 * Por favor completa todos los campos correctamente
               </p>
             )}
-            <button className="btn btn-primary" onClick={handlePay} disabled={!isFormValid || processPaymentMutation.isPending}
-              style={{
-                width: "100%", padding: "14px", fontSize: "1rem", fontWeight: 700,
-                opacity: processPaymentMutation.isPending ? 0.7 : 1,
-              }}>
+            <button className={`btn btn-primary ${styles.btnPay} ${processPaymentMutation.isPending ? styles.btnPayProcessing : ''}`} 
+              onClick={handlePay} disabled={!isFormValid || processPaymentMutation.isPending}>
               {processPaymentMutation.isPending ? (
-                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
-                  <span style={{ display: "inline-block", width: "16px", height: "16px", border: "2px solid rgba(255,255,255,0.3)", borderTopColor: "#fff", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+                <span className={styles.processingContent}>
+                  <span className={styles.spinner} />
                   Procesando pago...
                 </span>
               ) : `Pagar $9.99 USD`}
             </button>
 
-            <div style={{ textAlign: "center", marginTop: "12px" }}>
-              <button onClick={() => setShowCheckout(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "0.8rem", cursor: "pointer" }}>
+            <div className={styles.btnBackContainer}>
+              <button onClick={() => setShowCheckout(false)} className={styles.btnBack}>
                 ← Volver a los planes
               </button>
             </div>
           </div>
 
-          <div className="card" style={{ marginTop: "16px", padding: "12px 16px", fontSize: "0.75rem", color: "var(--text-muted)" }}>
-            🧪 Modo simulación — Usa cualquier dato. Ejemplo: <code style={{ background: "var(--bg-secondary)", padding: "1px 5px", borderRadius: "3px" }}>4242 4242 4242 4242</code>
+          <div className="card mt-4 p-3 text-xs text-muted">
+            🧪 Modo simulación — Usa cualquier dato. Ejemplo: <code className="bg-elevated px-1.5 py-0.5 rounded text-accent">4242 4242 4242 4242</code>
           </div>
-
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
       </div>
     );
@@ -205,46 +200,45 @@ export default function PremiumPage() {
 
   // ── Main pricing page ──
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-primary)", color: "var(--text-primary)" }}>
-      <nav className="flex-between" style={{ padding: "16px 32px", borderBottom: "1px solid var(--border)" }}>
-        <a href="/dashboard" className="flex items-center gap-sm" style={{ textDecoration: "none", color: "var(--text-primary)" }}>
+    <div className="min-h-screen bg-primary text-primary">
+      <nav className="flex-between p-4 md:p-8">
+        <a href="/dashboard" className="flex items-center gap-2 no-underline text-primary">
           <Icon name="music-note" size={22} color="var(--text-primary)" />
-          <span className="font-display font-bold" style={{ fontSize: "1.1rem" }}>
-            <span style={{ color: "var(--text-secondary)" }}>Melody</span>Path
+          <span className="font-display font-bold text-lg">
+            <span className="text-secondary">Melody</span>Path
           </span>
         </a>
-        <a href="/dashboard" style={{ fontSize: "0.85rem", color: "var(--text-secondary)", textDecoration: "none" }}>← Volver al dashboard</a>
+        <a href="/dashboard" className="text-sm text-secondary no-underline">← Volver al dashboard</a>
       </nav>
 
-      <div style={{ maxWidth: "900px", margin: "0 auto", padding: "48px 24px" }}>
-        <div style={{ textAlign: "center", marginBottom: "48px" }}>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", fontWeight: 600, letterSpacing: "1px", textTransform: "uppercase", marginBottom: "8px" }}>
+      <div className="max-w-4xl mx-auto p-12 px-6">
+        <div className="text-center mb-12">
+          <p className="text-muted text-sm font-semibold tracking-wide uppercase mb-2">
             Planes de MelodyPath
           </p>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "2.2rem", marginBottom: "12px" }}>
-            Lleva tu música al <span style={{ color: "var(--text-secondary)" }}>siguiente nivel</span>
+          <h1 className="font-display text-4xl mb-3">
+            Lleva tu música al <span className="text-secondary">siguiente nivel</span>
           </h1>
-          <p style={{ color: "var(--text-secondary)", fontSize: "1rem", maxWidth: "500px", margin: "0 auto" }}>
+          <p className="text-secondary text-base max-w-lg mx-auto">
             Desbloquea todo el potencial de MelodyPath con el plan Premium.
           </p>
         </div>
 
         {isPremium && (
-          <div className="card" style={{
-            marginBottom: "32px", padding: "20px 24px", textAlign: "center",
-            border: "1px solid var(--border-light)", borderRadius: "16px",
-          }}>
+          <div className={`card mb-8 ${styles.premiumStatusCard}`}>
             <Icon name="premium" size={32} color="var(--gold)" />
-            <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", margin: "8px 0 4px", color: "var(--text-primary)" }}>
+            <h2 className={styles.premiumStatusTitle}>
               Eres usuario Premium
             </h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+            <p className={styles.premiumStatusDesc}>
               {premiumStatus?.days_remaining != null
                 ? `Tu suscripción expira en ${premiumStatus.days_remaining} días.`
                 : "Disfrutas de acceso completo a MelodyPath."}
             </p>
+            {/* @ts-ignore */}
             {premiumStatus?.premium_until && (
-              <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "4px" }}>
+              <p className={styles.premiumStatusDate}>
+                {/* @ts-ignore */}
                 Válido hasta: {new Date(premiumStatus.premium_until).toLocaleDateString("es-ES", { year: "numeric", month: "long", day: "numeric" })}
               </p>
             )}
@@ -258,49 +252,44 @@ export default function PremiumPage() {
           </div>
         ) : (
           <div className="grid-2 gap-md">
-            <div className="card" style={{ padding: "28px 24px", borderRadius: "16px", border: "1px solid var(--border)" }}>
-              <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "4px" }}>Gratis</h3>
-              <div style={{ marginBottom: "20px" }}>
-                <span style={{ fontSize: "2rem", fontWeight: 800 }}>$0</span>
-                <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}> / siempre</span>
+            <div className={`card ${styles.planCard}`}>
+              <h3 className={styles.planTitle}>Gratis</h3>
+              <div className={styles.planPriceContainer}>
+                <span className={styles.planPrice}>$0</span>
+                <span className={styles.planPeriod}> / siempre</span>
               </div>
-              <ul style={{ listStyle: "none", padding: 0, margin: "0 0 24px" }}>
+              <ul className={styles.featureList}>
                 {FREE_FEATURES.map((f, i) => (
-                  <li key={i} style={{ display: "flex", gap: "8px", alignItems: "flex-start", fontSize: "0.85rem", padding: "6px 0", color: "var(--text-secondary)" }}>
-                    <span style={{ color: "var(--accent)", flexShrink: 0 }}>✓</span> {f}
+                  <li key={i} className={styles.featureItem}>
+                    <span className={styles.featureIcon}>✓</span> {f}
                   </li>
                 ))}
               </ul>
-              <a href="/dashboard" className="btn btn-secondary" style={{ display: "block", textAlign: "center", textDecoration: "none", padding: "10px" }}>
+              <a href="/dashboard" className={`btn btn-secondary ${styles.btnPlanAction}`}>
                 Plan actual
               </a>
             </div>
 
-            <div className="card" style={{ padding: "28px 24px", borderRadius: "16px", border: "1px solid var(--border-light)", position: "relative", overflow: "hidden" }}>
-              <div style={{
-                position: "absolute", top: "12px", right: "-28px", transform: "rotate(45deg)",
-                background: "var(--text-primary)", color: "var(--bg-primary)",
-                fontSize: "0.65rem", fontWeight: 700, padding: "4px 32px",
-              }}>POPULAR</div>
-              <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "4px" }}>Premium</h3>
-              <div style={{ marginBottom: "20px" }}>
-                <span style={{ fontSize: "2rem", fontWeight: 800 }}>$9.99</span>
-                <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}> / 30 días</span>
+            <div className={`card ${styles.planCard} ${styles.planCardPremium}`}>
+              <div className={styles.popularBadge}>POPULAR</div>
+              <h3 className={`${styles.planTitle} ${styles.planTitlePremium}`}>Premium</h3>
+              <div className={`${styles.planPriceContainer} ${styles.planPricePremiumContainer}`}>
+                <span className={styles.planPrice}>$9.99</span>
+                <span className={`${styles.planPeriod} ${styles.planPeriodPremium}`}> / 30 días</span>
               </div>
-              <ul style={{ listStyle: "none", padding: 0, margin: "0 0 24px" }}>
+              <ul className={styles.featureList}>
                 {PREMIUM_FEATURES.map((f, i) => (
-                  <li key={i} style={{ display: "flex", gap: "8px", alignItems: "flex-start", fontSize: "0.85rem", padding: "6px 0", color: "var(--text-secondary)" }}>
-                    <Icon name="check" size={14} color="var(--text-muted)" /> {f}
+                  <li key={i} className={`${styles.featureItem} ${styles.featureItemPremium}`}>
+                    <Icon name="check" size={14} color="#000" /> {f}
                   </li>
                 ))}
               </ul>
               {isPremium ? (
-                <button className="btn btn-secondary" disabled style={{ display: "block", width: "100%", padding: "10px" }}>
-                  <Icon name="premium" size={16} color="var(--gold)" /> Ya eres Premium
+                <button className={`btn btn-secondary ${styles.btnPlanAction} ${styles.btnPremiumDisabled}`} disabled>
+                  <Icon name="premium" size={16} color="#000" /> Ya eres Premium
                 </button>
               ) : (
-                <button className="btn btn-primary" onClick={() => setShowCheckout(true)}
-                  style={{ display: "block", width: "100%", padding: "12px", fontSize: "0.95rem", fontWeight: 700 }}>
+                <button className={`btn ${styles.btnPlanAction} ${styles.btnPremiumBuy}`} onClick={() => setShowCheckout(true)}>
                   Obtener Premium
                 </button>
               )}

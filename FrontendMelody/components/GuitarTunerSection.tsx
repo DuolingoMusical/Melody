@@ -44,7 +44,7 @@ function Peg({ x, y, label, freqLabel, active, color, onRight }: {
   return (
     <g>
       <circle cx={x} cy={y} r={13} fill={active ? `${color}26` : "var(--bg-secondary)"}
-        stroke={active ? color : "var(--border)"} strokeWidth={active ? 2.5 : 1.5}
+        stroke={active ? color : "var(--bg-elevated)"} strokeWidth={active ? 2.5 : 1.5}
         style={{ transition: "all 0.15s" }} />
       <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontWeight={800}
         fill={active ? color : "var(--text-secondary)"}>{label}</text>
@@ -64,7 +64,7 @@ function Headstock({ activeIdx, color }: { activeIdx: number | null; color: stri
       <path
         d="M110,8 C152,8 180,30 180,68 C180,108 154,128 132,140 L132,168 L88,168 L88,140
            C66,128 40,108 40,68 C40,30 68,8 110,8 Z"
-        fill="var(--bg-card)" stroke="var(--border)" strokeWidth={1.5}
+        fill="var(--bg-card)" stroke="var(--bg-elevated)" strokeWidth={1.5}
       />
       {/* Accent stripe */}
       <path d="M110,8 C152,8 180,30 180,68 C180,108 154,128 132,140 L132,168 L88,168 L88,140 C66,128 40,108 40,68 C40,30 68,8 110,8 Z"
@@ -82,7 +82,7 @@ function Headstock({ activeIdx, color }: { activeIdx: number | null; color: stri
       {/* Strings: peg -> nut */}
       {LEFT_ORDER.map((idx, row) => {
         const isActive = activeIdx === idx;
-        const stroke = isActive ? color : "var(--border)";
+        const stroke = isActive ? color : "var(--bg-elevated)";
         return (
           <path key={`l-${idx}`} d={`M${leftX + 13},${pegY[row]} Q${70},${pegY[row]} ${NUT_X[idx]},168`}
             fill="none" stroke={stroke} strokeWidth={isActive ? 2 : 1} />
@@ -90,7 +90,7 @@ function Headstock({ activeIdx, color }: { activeIdx: number | null; color: stri
       })}
       {RIGHT_ORDER.map((idx, row) => {
         const isActive = activeIdx === idx;
-        const stroke = isActive ? color : "var(--border)";
+        const stroke = isActive ? color : "var(--bg-elevated)";
         return (
           <path key={`r-${idx}`} d={`M${rightX - 13},${pegY[row]} Q${150},${pegY[row]} ${NUT_X[idx]},168`}
             fill="none" stroke={stroke} strokeWidth={isActive ? 2 : 1} />
@@ -99,11 +99,11 @@ function Headstock({ activeIdx, color }: { activeIdx: number | null; color: stri
 
       {/* Fretboard hint */}
       {[188, 208, 228, 248, 268].map((y, i) => (
-        <line key={i} x1={82} y1={y} x2={138} y2={y} stroke="var(--border)" strokeWidth={1} opacity={0.5} />
+        <line key={i} x1={82} y1={y} x2={138} y2={y} stroke="var(--bg-elevated)" strokeWidth={1} opacity={0.5} />
       ))}
       {NUT_X.map((x, idx) => (
         <line key={idx} x1={x} y1={171} x2={x} y2={288}
-          stroke={activeIdx === idx ? color : "var(--border)"}
+          stroke={activeIdx === idx ? color : "var(--bg-elevated)"}
           strokeWidth={activeIdx === idx ? 2 : 1} opacity={activeIdx === idx ? 1 : 0.6} />
       ))}
 
@@ -177,7 +177,7 @@ export function GuitarTunerSection({ pitch }: { pitch: PitchState }) {
       </div>
 
       {pitch.error && (
-        <div style={{ background: "rgba(255,82,82,0.1)", border: "1px solid var(--red)", borderRadius: "var(--radius-sm)", padding: "10px 14px", marginBottom: "16px", color: "var(--red-light)", fontSize: "0.875rem" }}>
+        <div style={{ background: "var(--red-glow)", borderRadius: "var(--radius)", padding: "12px 18px", marginBottom: "16px", color: "var(--red)", fontSize: "0.875rem", fontWeight: 600 }}>
           {pitch.error}
         </div>
       )}
@@ -200,8 +200,8 @@ export function GuitarTunerSection({ pitch }: { pitch: PitchState }) {
 
           {/* Needle rail */}
           <div style={{ marginBottom: "14px" }}>
-            <div style={{ position: "relative", height: "6px", background: "var(--border)", borderRadius: "99px", marginBottom: "4px" }}>
-              <div style={{ position: "absolute", left: "50%", top: "-2px", width: "2px", height: "10px", background: "var(--border-light)", borderRadius: "1px" }} />
+            <div style={{ position: "relative", height: "6px", background: "var(--bg-elevated)", borderRadius: "99px", marginBottom: "4px" }}>
+              <div style={{ position: "absolute", left: "50%", top: "-2px", width: "2px", height: "10px", background: "var(--bg-elevated)", borderRadius: "1px" }} />
               <div style={{
                 position: "absolute", top: "-4px", left: `${needlePos}%`,
                 width: "14px", height: "14px", background: needleColor,
@@ -221,7 +221,7 @@ export function GuitarTunerSection({ pitch }: { pitch: PitchState }) {
           <div style={{
             padding: "10px 14px", borderRadius: "var(--radius-sm)",
             background: tuning ? `${needleColor}15` : "var(--bg-secondary)",
-            border: `1px solid ${tuning ? needleColor : "var(--border)"}40`,
+            border: `1px solid ${tuning ? needleColor : "var(--bg-elevated)"}40`,
             fontSize: "0.82rem", fontWeight: 600, color: tuning ? needleColor : "var(--text-secondary)",
           }}>
             {guidance}
@@ -237,7 +237,7 @@ export function GuitarTunerSection({ pitch }: { pitch: PitchState }) {
           return (
             <div key={idx} className="card" style={{
               padding: "12px 14px", textAlign: "center",
-              border: isActive ? `2px solid ${c!.color}` : "1px solid var(--border)",
+              border: isActive ? `2px solid ${c!.color}` : "1px solid var(--bg-elevated)",
               background: isActive ? `${c!.color}12` : "var(--bg-card)",
             }}>
               <div style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 800, color: isActive ? c!.color : "var(--text-primary)" }}>
@@ -252,9 +252,9 @@ export function GuitarTunerSection({ pitch }: { pitch: PitchState }) {
       </div>
 
       {/* Tips */}
-      <div style={{ marginTop: "16px", padding: "12px 16px", background: "rgba(16,185,129,0.06)", border: "1px solid rgba(16,185,129,0.2)", borderRadius: "var(--radius-sm)" }}>
+      <div style={{ marginTop: "16px", padding: "14px 18px", background: "var(--bg-card)", borderRadius: "var(--radius)" }}>
         <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.7 }}>
-          💡 <strong style={{ color: "#10b981" }}>Consejo:</strong> Afina siempre de la cuerda más gruesa (6, Mi grave) a la más fina (1, Mi agudo).
+          💡 <strong style={{ color: "var(--accent)" }}>Consejo:</strong> Afina siempre de la cuerda más gruesa (6, Mi grave) a la más fina (1, Mi agudo).
           Gira las clavijas despacio y vuelve a tocar la cuerda después de cada ajuste — si la giras de golpe puedes pasarte de afinación o romperla.
         </p>
       </div>

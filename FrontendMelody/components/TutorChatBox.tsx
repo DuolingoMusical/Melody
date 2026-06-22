@@ -131,7 +131,7 @@ export function TutorChatBox() {
                   ? "var(--accent-glow)"
                   : "var(--bg-secondary)",
               border: `1px solid ${
-                m.role === "user" ? "var(--accent)" : "var(--border)"
+                m.role === "user" ? "var(--accent)" : "var(--bg-elevated)"
               }`,
               borderRadius: "var(--radius-sm)",
               padding: "8px 12px",

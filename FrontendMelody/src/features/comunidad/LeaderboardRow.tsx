@@ -23,7 +23,7 @@ export function LeaderboardRow({
 
   return (
     <tr style={{
-      background: isCurrentUser ? "rgba(124,58,237,0.15)" : undefined,
+      background: isCurrentUser ? "var(--accent-glow)" : undefined,
       fontWeight: isCurrentUser ? 600 : 400,
     }}>
       <td style={{ padding: "0.6rem 0.8rem", textAlign: "center" }}>{medal}</td>
@@ -31,7 +31,7 @@ export function LeaderboardRow({
         <span style={{
           display: "inline-flex", alignItems: "center", justifyContent: "center",
           width: 28, height: 28, borderRadius: "50%",
-          background: "var(--accent, #7c3aed)", color: "#fff", fontSize: "0.75rem",
+          background: "var(--accent)", color: "#000", fontSize: "0.75rem",
           fontWeight: 700, marginRight: 8,
         }}>
           {entry.avatar_initial}

@@ -16,22 +16,22 @@ import { useSoundFx } from "../../hooks/useSoundFx";
 import { useCountUp } from "../../hooks/useCountUp";
 import dynamic from "next/dynamic";
 
-const sectionLoading = () => (
-  <div className="card fade-in" style={{ padding: "40px", display: "flex", justifyContent: "center" }}>
-    <div className="skeleton" style={{ width: "100%", height: "300px", borderRadius: "12px" }} />
-  </div>
-);
+import { SectionLoading } from "../../components/SectionLoading";
 
-const DrumSection = dynamic(() => import("../../components/DrumSection").then(mod => mod.DrumSection), { ssr: false, loading: sectionLoading });
-const PianoSection = dynamic(() => import("../../components/PianoSection").then(mod => mod.PianoSection), { ssr: false, loading: sectionLoading });
-const GuitarChordsSection = dynamic(() => import("../../components/GuitarChordsSection").then(mod => mod.GuitarChordsSection), { ssr: false, loading: sectionLoading });
-const GuitarTunerSection = dynamic(() => import("../../components/GuitarTunerSection").then(mod => mod.GuitarTunerSection), { ssr: false, loading: sectionLoading });
-const IntervalTrainerSection = dynamic(() => import("../../components/IntervalTrainerSection").then(mod => mod.IntervalTrainerSection), { ssr: false, loading: sectionLoading });
-const VocalWarmupSection = dynamic(() => import("../../components/VocalWarmupSection").then(mod => mod.VocalWarmupSection), { ssr: false, loading: sectionLoading });
+const DrumSection = dynamic(() => import("../../components/DrumSection").then(mod => mod.DrumSection), { ssr: false, loading: SectionLoading });
+const PianoSection = dynamic(() => import("../../components/PianoSection").then(mod => mod.PianoSection), { ssr: false, loading: SectionLoading });
+const GuitarChordsSection = dynamic(() => import("../../components/GuitarChordsSection").then(mod => mod.GuitarChordsSection), { ssr: false, loading: SectionLoading });
+const GuitarTunerSection = dynamic(() => import("../../components/GuitarTunerSection").then(mod => mod.GuitarTunerSection), { ssr: false, loading: SectionLoading });
+const IntervalTrainerSection = dynamic(() => import("../../components/IntervalTrainerSection").then(mod => mod.IntervalTrainerSection), { ssr: false, loading: SectionLoading });
+const VocalWarmupSection = dynamic(() => import("../../components/VocalWarmupSection").then(mod => mod.VocalWarmupSection), { ssr: false, loading: SectionLoading });
 const TutorChatBox = dynamic(() => import("../../components/TutorChatBox").then(mod => mod.TutorChatBox), { ssr: false, loading: () => <div className="skeleton" style={{width:"100%", height:"400px"}}/> });
 const HandPoseCard = dynamic(() => import("../../components/HandPoseCard").then(mod => mod.HandPoseCard), { ssr: false, loading: () => <div className="skeleton" style={{width:"100%", height:"200px"}}/> });
 
+const AiLessonsSection = dynamic(() => import("./sections/AiLessonsSection").then(mod => mod.AiLessonsSection), { ssr: false, loading: SectionLoading });
+const FreePracticeSection = dynamic(() => import("./sections/FreePracticeSection").then(mod => mod.FreePracticeSection), { ssr: false, loading: SectionLoading });
+
 import { ErrorBoundary } from "../../components/ErrorBoundary";
+import { InteractiveErrorBoundary } from "../../components/InteractiveErrorBoundary";
 
 import { WelcomeSplash, OnboardingBanner } from "../../components/DashboardExtras";
 import { ReminderBanner } from "../../components/ReminderBanner";
@@ -59,8 +59,6 @@ import {
   ExercisesSection,
   MelodyEvalSection,
   MetronomeSection,
-  AiLessonsSection,
-  FreePracticeSection,
   ProfileSection,
   OverviewSection,
   AssessmentSection,
@@ -81,7 +79,7 @@ import {
 // ─────────────────────────────────────────────────────────────────────────────
 
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -103,47 +101,31 @@ export default function DashboardPage() {
   }, []);
 
   // Assessment
-  const { data: assessmentData } = useAssessmentInitial({ enabled: active === "assessment" }) as { data: any };
-  const questions = assessmentData?.questions ?? [];
-  const assessmentInstrument = assessmentData?.instrument ?? null;
-  const assessmentAlreadyDone = assessmentData?.already_done ?? false;
+  // Logic internalized to AssessmentSection.
 
   // Instruments
-  const { data: instruments = [] } = useInstruments({ enabled: active === "instrument" }) as { data: any[] };
-  const [selectedInstrument, setSelectedInstrument] = useState<number | null>(null);
+  // Logic internalized to InstrumentSection
 
   // Challenges
-  const { data: challenges = [] } = useChallenges({ enabled: active === "challenges" }) as { data: any[] };
+  // Logic internalized to ChallengesSection
 
   // Badges
-  const { data: badges = [] } = useUserBadges({ enabled: active === "badges" }) as { data: any[] };
+  // Logic internalized to BadgesSection
 
   // Ranking
-  const { data: ranking = [] } = useRanking({ enabled: active === "community" || active === "progress" }) as { data: any[] };
-  const { data: myRankingHistory = [] } = useRankingHistory({ enabled: active === "community" }) as { data: any[] };
+  // Logic internalized to CommunitySection and ProgressSection
 
   // Lessons
-  const { data: lessons = [] } = useLessons({ enabled: active === "lessons" }) as { data: any[] };
-  const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
+  // Logic internalized to LessonsSection
 
   // AI Personalized Lessons
-  const [aiLessons, setAiLessons] = useState<AiLessonsResponse | null>(null);
-  const [aiLessonsLoading, setAiLessonsLoading] = useState(false);
-  const [aiLessonsError, setAiLessonsError] = useState(false);
-  const lastShownLessonIdsRef = useRef<number[]>([]);
-  const [feedbackLessonIds, setFeedbackLessonIds] = useState<Set<number>>(new Set());
+  // Logic internalized to AiLessonsSection.
 
   // Exercises
-  const { data: exercises = [] } = useExercises({ enabled: active === "exercises" }) as { data: any[] };
-  const [exModule, setExModule] = useState<string | null>(null);
-  const [exIdx, setExIdx] = useState(0);
-  const [exAnswer, setExAnswer] = useState("");
-  const [exFeedback, setExFeedback] = useState<ExerciseFeedback | null>(null);
-  const [exScore, setExScore] = useState({correct:0,total:0});
-  const [exDone, setExDone] = useState(false);
+  // Logic internalized to ExercisesSection.
 
   // Stats
-  const { data: fetchedStats } = useProgressStats({ enabled: (active === "progress" || active === "overview") && !stats }) as { data: any };
+  const { data: fetchedStats } = useProgressStats({ enabled: (active === "progress" || active === "overview") && !stats });
   useEffect(() => {
     if (fetchedStats) setStats(fetchedStats);
   }, [fetchedStats, setStats]);
@@ -152,20 +134,10 @@ export default function DashboardPage() {
   // standalone NoteTrainerSection (ver más abajo), no aquí.
 
   // ── Confetti ──────────────────────────────────────────
-  const [showConfetti, setShowConfetti] = useState(false);
-  useEffect(() => {
-    if (exDone) {
-      setShowConfetti(true);
-      const t = setTimeout(() => setShowConfetti(false), 4500);
-      return () => clearTimeout(t);
-    }
-  }, [exDone]);
+  // Localizado en ExercisesSection
 
   // ── Animated counters ─────────────────────────────────
-  const xpCount       = useCountUp(stats?.xp ?? 0,                  1400, !!stats);
-  const streakCount   = useCountUp(stats?.streak ?? 0,               1000, !!stats);
-  const lessonsCount  = useCountUp(stats?.completed_lessons ?? 0,    1200, !!stats);
-  const accuracyCount = useCountUp(stats?.accuracy_percent ?? 0,     1300, !!stats);
+  // Localizado en OverviewSection y ProgressSection
 
   // ── Web Audio API: Real-time pitch detection ──────────
   const pitch = usePitchDetector();
@@ -178,10 +150,7 @@ export default function DashboardPage() {
       authAPI.me().then(res => {
         const d = res.data;
         setUser(d);
-        if (d.instrument) setSelectedInstrument(d.instrument);
       });
-    } else {
-      if (user.instrument) setSelectedInstrument(user.instrument);
     }
   }, [user, setUser, router]);
 
@@ -195,105 +164,23 @@ export default function DashboardPage() {
     if (active !== "metronome" && metronome.isPlaying) {
       metronome.stop();
     }
-    if (active === "ai-lessons") {
-      fetchAiLessons();
-    }
-    if (active === "exercises") {
-      setExModule(null); setExIdx(0); setExAnswer(""); setExFeedback(null); setExDone(false); setExScore({correct:0,total:0});
-    }
   }, [active]);
 
   const logout = () => { Cookies.remove("access_token"); Cookies.remove("refresh_token"); router.push("/login"); };
 
-  // ── Select instrument ─────────────────────────────────
-  const handleSelectInstrument = async (id: number) => {
-    setSelectedInstrument(id);
-    try {
-      await usersAPI.updateInstrument(String(id));
-      toast.success("¡Instrumento guardado! Ahora completa tu evaluación inicial 🎯");
-      queryClient.invalidateQueries({ queryKey: ["assessment", "initial"] });
-      // Reset assessment state so it reloads with instrument-specific questions
-      setTimeout(() => setActive("assessment"), 800);
-    } catch {
-      toast.error("No se pudo guardar el instrumento");
-    }
-  };
-
   // ── Complete challenge ────────────────────────────────
-  const handleCompleteChallenge = async (id: number) => {
-    try {
-      const res = await gamificationAPI.completeChallenge(id);
-      toast.success(res.data.message || "¡Reto avanzado!");
-      queryClient.invalidateQueries({ queryKey: ["challenges"] });
-      queryClient.invalidateQueries({ queryKey: ["progress", "stats"] });
-    } catch {
-      toast.error("Error al completar reto");
-    }
-  };
+  // Handler localizado en ChallengesSection
+
+  // ── Exercises ─────────────────────────────────────────
+  // Handlers localizados en ExercisesSection
 
   // ── Complete lesson ───────────────────────────────────
-  const handleCompleteLesson = async (id: number) => {
-    try {
-      const res = await lessonsAPI.complete(id);
-      const data = res.data;
-      toast.success(data.message || `¡Lección completada! +${data.xp_earned} XP`);
-      queryClient.invalidateQueries({ queryKey: ["lessons"] });
-      queryClient.invalidateQueries({ queryKey: ["progress", "stats"] });
-    } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Error al completar lección");
-    }
-  };
+  // Handler localizado en LessonsSection
 
-  // ── Submit exercise ───────────────────────────────────
-  const handleSubmitExercise = async (ex: any) => {
-    if (!exAnswer) { toast.error("Selecciona una respuesta"); return; }
-    try {
-      const res = await exercisesAPI.submit(ex.id, exAnswer);
-      const data = res.data;
-      setExFeedback(data);
-      setExScore(s => ({correct: s.correct+(data.is_correct?1:0), total: s.total+1}));
-      if (data.is_correct) toast.success(`¡Correcto! +${data.xp_earned} XP 🎉`);
-      else toast.error("Respuesta incorrecta 😕");
-      queryClient.invalidateQueries({ queryKey: ["progress", "stats"] });
-    } catch {
-      toast.error("Error al enviar ejercicio");
-    }
-  };
 
-  const handleNextExercise = (total: number) => {
-    if (exIdx >= total-1) { setExDone(true); return; }
-    setExIdx(i => i+1);
-    setExAnswer("");
-    setExFeedback(null);
-  };
 
   // ── Fetch AI Lessons ─────────────────────────────────
-  const fetchAiLessons = async () => {
-    setAiLessonsLoading(true);
-    setAiLessons(null);
-    setAiLessonsError(false);
-    const recent = lastShownLessonIdsRef.current.join(",");
-    try {
-      const res = await aiAPI.getPersonalizedLessons(recent);
-      const d = res.data;
-      setAiLessons(d);
-      setAiLessonsLoading(false);
-      lastShownLessonIdsRef.current = (d?.lecciones || []).map((l: any) => l.id);
-    } catch {
-      setAiLessonsLoading(false); setAiLessonsError(true);
-    }
-  };
-
-  const sendLessonFeedback = async (lessonId: number, feedbackType: "not_interested" | "already_know") => {
-    setFeedbackLessonIds(prev => new Set(prev).add(lessonId));
-    setAiLessons(prev => prev ? { ...prev, lecciones: prev.lecciones.filter((l: any) => l.id !== lessonId) } : prev);
-    try {
-      await aiAPI.sendLessonFeedback(lessonId, feedbackType);
-      toast.success(feedbackType === "already_know" ? "Anotado — no te la volveremos a sugerir 👍" : "Listo, buscaremos otras opciones para ti");
-    } catch {
-      toast.error("No se pudo guardar tu feedback");
-    }
-  };
+  // (Lógica delegada a AiLessonsSection)
 
   // Tabs specific to each instrument — hidden if user picks a different instrument
   const INSTRUMENT_TABS: Record<string, string[]> = {
@@ -302,7 +189,7 @@ export default function DashboardPage() {
     "Piano":    ["piano", "melody-eval"],
     "Batería":  ["drums", "metronome"],
   };
-  const userInstrName = user?.instrument_name || instruments.find((i:any) => i.id === selectedInstrument)?.name || "";
+  const userInstrName = user?.instrument_name || "";
   const allowedInstrTabs = INSTRUMENT_TABS[userInstrName] || [];
   const instrumentOnlyTabs = new Set(["warmup","karaoke","drums","piano","chords","tuner"]);
 
@@ -343,35 +230,7 @@ export default function DashboardPage() {
     <div className="skeleton" style={{width:w,height:h,marginBottom:mb,borderRadius:r,flexShrink:0}}/>
   );
 
-  // ── Confetti component ────────────────────────────────
-  const CONF_COLORS = ["#10B981","#FFB020","#3B82F6","#F8F9FA","#34D399","#FFC857","#60A5FA","#A0A0B0"];
-  const ConfettiShow = () => {
-    const pieces = Array.from({length:75},(_,i)=>({
-      id:i,
-      left: Math.random()*100,
-      delay: Math.random()*1.8,
-      dur: 2.8+Math.random()*2,
-      color: CONF_COLORS[i % CONF_COLORS.length],
-      size: 7+Math.floor(Math.random()*8),
-      br: Math.random()>0.5?"50%":"3px",
-      wav: 2+Math.random()*3,
-    }));
-    return (
-      <div className="confetti-container">
-        {pieces.map(p=>(
-          <div key={p.id} className="confetti-piece" style={{
-            left:`${p.left}%`,
-            backgroundColor:p.color,
-            width:`${p.size}px`,
-            height:`${p.size}px`,
-            borderRadius:p.br,
-            animationDuration:`${p.dur}s, ${p.wav}s`,
-            animationDelay:`${p.delay}s, ${p.delay}s`,
-          }}/>
-        ))}
-      </div>
-    );
-  };
+
 
   // ── Sections ──────────────────────────────────────────
 
@@ -402,25 +261,24 @@ export default function DashboardPage() {
     if (isPremium) return <>{children}</>;
     return (
       <div className="fade-in">
-        <div className="card" style={{textAlign:"center",padding:"50px 30px",maxWidth:"500px",margin:"40px auto",
-          border:"1px solid var(--border-light)"}}>
-          <div style={{marginBottom:"16px"}}><Icon name="premium" size={48} color="var(--gold)" /></div>
-          <h2 style={{fontFamily:"var(--font-display)",fontSize:"1.4rem",marginBottom:"8px"}}>
+        <div className="glass-card flex-col-gap-8" style={{ textAlign: "center", padding: "40px", maxWidth: "500px", margin: "40px auto" }}>
+          <div style={{ marginBottom: "8px" }}><Icon name="premium" size={48} color="var(--gold)" /></div>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem" }}>
             Contenido Premium
           </h2>
-          <p style={{fontSize:"0.9rem",color:"var(--text-secondary)",marginBottom:"6px"}}>
+          <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
             <strong>{feature}</strong> está disponible para usuarios Premium.
           </p>
-          <p style={{fontSize:"0.8rem",color:"var(--text-muted)",marginBottom:"20px"}}>
+          <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "12px" }}>
             Actualiza tu plan para desbloquear lecciones avanzadas, análisis con IA, karaoke completo y más.
           </p>
-          <button className="btn btn-gold" style={{padding:"10px 28px",fontSize:"0.9rem"}}
+          <button className="btn btn-gold hover-lift" style={{ padding: "10px 28px", fontSize: "0.9rem" }}
             onClick={() => router.push("/premium")}>
             Ver planes Premium
           </button>
-          <div style={{marginTop:"20px",display:"flex",flexDirection:"column",gap:"8px",textAlign:"left",maxWidth:"300px",margin:"20px auto 0"}}>
+          <div className="flex-col-gap-8" style={{ marginTop: "20px", textAlign: "left", maxWidth: "300px", margin: "20px auto 0" }}>
             {["Lecciones avanzadas exclusivas","Análisis de desempeño con IA","Karaoke ilimitado","Visión artificial avanzada","Certificados personalizados","Soporte prioritario"].map((f,i) => (
-              <div key={i} style={{display:"flex",alignItems:"center",gap:"8px",fontSize:"0.78rem",color:"var(--text-secondary)"}}>
+              <div key={i} className="flex-row-gap-8" style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                 <Icon name="check" size={14} color="var(--text-muted)" />{f}
               </div>
             ))}
@@ -431,27 +289,27 @@ export default function DashboardPage() {
   };
 
   const sections: Record<string, React.ReactNode> = {
-    overview:    <OverviewSection user={user} stats={stats} selectedInstrument={selectedInstrument} instruments={instruments} lessons={lessons} setActive={setActive} Sk={Sk} />,
-    assessment:  <AssessmentSection key={selectedInstrument || "none"} assessmentAlreadyDone={assessmentAlreadyDone} questions={questions} assessmentInstrument={assessmentInstrument} setActive={setActive} />,
-    instrument:  <InstrumentSection instruments={instruments} selectedInstrument={selectedInstrument} handleSelectInstrument={handleSelectInstrument} setActive={setActive} Sk={Sk} />,
-    lessons:     <LessonsSection lessons={lessons} activeLesson={activeLesson} setActiveLesson={setActiveLesson} handleCompleteLesson={handleCompleteLesson} setActive={setActive} user={user} Sk={Sk} />,
-    "ai-lessons": <PremiumGate feature="Lecciones personalizadas con IA"><AiLessonsSection aiLessons={aiLessons} aiLessonsLoading={aiLessonsLoading} aiLessonsError={aiLessonsError} fetchAiLessons={fetchAiLessons} sendLessonFeedback={sendLessonFeedback} feedbackLessonIds={feedbackLessonIds} setActiveLesson={setActiveLesson} setActive={setActive} Sk={Sk} TutorChatBox={TutorChatBox} /></PremiumGate>,
-    exercises:   <ExercisesSection exercises={exercises} exModule={exModule} setExModule={setExModule} exIdx={exIdx} setExIdx={setExIdx} exAnswer={exAnswer} setExAnswer={setExAnswer} exFeedback={exFeedback} setExFeedback={setExFeedback} exScore={exScore} setExScore={setExScore} exDone={exDone} setExDone={setExDone} handleSubmitExercise={handleSubmitExercise} handleNextExercise={handleNextExercise} setActive={setActive} />,
-    notes:       <NoteTrainerSection pitch={pitch} sfx={sfx} />,
-    intervals:   <PremiumGate feature="Entrenamiento de intervalos"><IntervalTrainerSection /></PremiumGate>,
-    "melody-eval": <MelodyEvalSection pitch={pitch} sfx={sfx} user={user} MELODIES={MELODIES} />,
-    warmup:      <VocalWarmupSection pitch={pitch} />,
-    karaoke:     <KaraokeSection pitch={pitch} />,
-    drums:       <DrumSection />,
-    piano:       <PianoSection />,
-    chords:      <GuitarChordsSection pitch={pitch} />,
-    tuner:       <GuitarTunerSection pitch={pitch} />,
-    metronome:   <MetronomeSection metronome={metronome} />,
-    practice:    <FreePracticeSection pitch={pitch} user={user} instruments={instruments} selectedInstrument={selectedInstrument} />,
-    challenges:  <ChallengesSection challenges={challenges} handleCompleteChallenge={handleCompleteChallenge} Sk={Sk} />,
-    progress:    <ProgressSection stats={stats} user={user} ranking={ranking} badges={badges} xpCount={xpCount} streakCount={streakCount} lessonsCount={lessonsCount} accuracyCount={accuracyCount} Sk={Sk} />,
-    badges:      <BadgesSection badges={badges} />,
-    community:   <CommunitySection ranking={ranking} myRankingHistory={myRankingHistory} Sk={Sk} />,
+    overview:    <OverviewSection user={user} stats={stats} setActive={setActive} Sk={Sk} />,
+    assessment:  <AssessmentSection key="assessment" setActive={setActive} />,
+    instrument:  <InstrumentSection setActive={setActive} Sk={Sk} />,
+    lessons:     <LessonsSection setActive={setActive} user={user} Sk={Sk} />,
+    "ai-lessons": <PremiumGate feature="Lecciones personalizadas con IA"><AiLessonsSection setActive={setActive} Sk={Sk} TutorChatBox={TutorChatBox} /></PremiumGate>,
+    exercises:   <ExercisesSection setActive={setActive} />,
+    notes:       <InteractiveErrorBoundary><NoteTrainerSection pitch={pitch} sfx={sfx} /></InteractiveErrorBoundary>,
+    intervals:   <PremiumGate feature="Entrenamiento de intervalos"><InteractiveErrorBoundary><IntervalTrainerSection /></InteractiveErrorBoundary></PremiumGate>,
+    "melody-eval": <InteractiveErrorBoundary><MelodyEvalSection pitch={pitch} sfx={sfx} user={user} MELODIES={MELODIES} /></InteractiveErrorBoundary>,
+    warmup:      <InteractiveErrorBoundary><VocalWarmupSection pitch={pitch} /></InteractiveErrorBoundary>,
+    karaoke:     <InteractiveErrorBoundary><KaraokeSection pitch={pitch} /></InteractiveErrorBoundary>,
+    drums:       <InteractiveErrorBoundary><DrumSection /></InteractiveErrorBoundary>,
+    piano:       <InteractiveErrorBoundary><PianoSection /></InteractiveErrorBoundary>,
+    chords:      <InteractiveErrorBoundary><GuitarChordsSection pitch={pitch} /></InteractiveErrorBoundary>,
+    tuner:       <InteractiveErrorBoundary><GuitarTunerSection pitch={pitch} /></InteractiveErrorBoundary>,
+    metronome:   <InteractiveErrorBoundary><MetronomeSection metronome={metronome} /></InteractiveErrorBoundary>,
+    practice:    <InteractiveErrorBoundary><FreePracticeSection pitch={pitch} user={user} /></InteractiveErrorBoundary>,
+    challenges:  <ChallengesSection Sk={Sk} />,
+    progress:    <ProgressSection stats={stats} user={user} Sk={Sk} />,
+    badges:      <BadgesSection Sk={Sk} />,
+    community:   <CommunitySection Sk={Sk} />,
     profile:     <ProfileSection user={user} setUser={setUser} stats={stats} setActive={setActive} />,
   };
 
@@ -460,25 +318,24 @@ export default function DashboardPage() {
       {showSplash && (
         <WelcomeSplash userName={user?.name} onDone={handleSplashDone} />
       )}
-      {showConfetti && <ConfettiShow/>}
       <nav className="navbar">
         <div className="nav-brand">
           <div className="nav-brand-icon"><GiMusicalNotes size={20}/></div>
           <span className="nav-brand-name">Melody<span>Path</span></span>
         </div>
         <div className="nav-right">
-          {stats && <div className="xp-pill" style={{display:"flex",alignItems:"center",gap:"4px"}}><FiStar size={13} color="var(--gold)"/> {stats.xp} XP</div>}
-          {stats && <div className="xp-pill" style={{color:"var(--text-secondary)",display:"flex",alignItems:"center",gap:"4px"}}><FiZap size={13} color="var(--gold)"/> {stats.streak}</div>}
+          {stats && <div className="xp-pill flex-row-gap-8"><FiStar size={13} color="var(--gold)"/> {stats.xp} XP</div>}
+          {stats && <div className="xp-pill flex-row-gap-8" style={{color:"var(--text-secondary)"}}><FiZap size={13} color="var(--gold)"/> {stats.streak}</div>}
           {user?.is_premium ? (
-            <span className="badge badge-gold" style={{fontSize:"0.7rem"}}>Premium</span>
+            <span className="badge badge-gold hover-lift" style={{fontSize:"0.7rem"}}>Premium</span>
           ) : (
-            <button className="btn btn-sm btn-gold"
+            <button className="btn btn-sm btn-gold hover-lift"
               onClick={()=>router.push("/premium")}>
               Hazte Premium
             </button>
           )}
-          <div className="avatar">{user?.name?.[0] || "U"}</div>
-          <button className="btn btn-ghost btn-sm" onClick={logout}>Salir</button>
+          <div className="avatar hover-lift">{user?.name?.[0] || "U"}</div>
+          <button className="btn btn-ghost btn-sm hover-lift" onClick={logout}>Salir</button>
         </div>
       </nav>
       <div className="layout">
@@ -503,14 +360,16 @@ export default function DashboardPage() {
           ))}
           <div className="divider" />
           {user?.role === "admin" && (
-            <a href="/admin" className="sidebar-item" style={{display:"flex",alignItems:"center",gap:"8px"}}><span className="icon" style={{display:"flex"}}><FiSettings size={16}/></span>Panel admin</a>
+            <a href="/admin" className="sidebar-item flex-row-gap-8"><span className="icon"><FiSettings size={16}/></span>Panel admin</a>
           )}
-          <button className="sidebar-item" style={{color:"var(--red)",display:"flex",alignItems:"center",gap:"8px"}} onClick={logout}><span className="icon" style={{display:"flex"}}><FiLogOut size={16}/></span>Cerrar sesión</button>
+          <button className="sidebar-item flex-row-gap-8" style={{color:"var(--red)"}} onClick={logout}><span className="icon"><FiLogOut size={16}/></span>Cerrar sesión</button>
         </aside>
         <main className="main">
           <OnboardingBanner sectionId={active} />
           <ErrorBoundary key={active} fallbackMessage={`No se pudo cargar la sección: ${active}`}>
-            {sections[active]}
+            <React.Suspense fallback={<SectionLoading />}>
+              {sections[active]}
+            </React.Suspense>
           </ErrorBoundary>
         </main>
       </div>

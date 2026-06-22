@@ -1,7 +1,12 @@
 "use client";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { GiGuitarHead } from "react-icons/gi";
 import { Icon } from "../../../components/Icon";
+import { useQueryClient } from "@tanstack/react-query";
+import { useInstruments } from "../../../hooks/useQueries";
+import { usersAPI } from "../../../lib/api";
+import toast from "react-hot-toast";
+import { useAuthStore } from "../../../store/useAuthStore";
 
 interface Instrument {
   id: number;
@@ -12,20 +17,40 @@ interface Instrument {
 }
 
 interface InstrumentSectionProps {
-  instruments: Instrument[];
-  selectedInstrument: number | null;
-  handleSelectInstrument: (id: number) => void;
   setActive: (id: string) => void;
   Sk: (props: { w?: string; h?: string; mb?: string; r?: string }) => JSX.Element;
 }
 
 export const InstrumentSection = ({
-  instruments,
-  selectedInstrument,
-  handleSelectInstrument,
   setActive,
   Sk,
 }: InstrumentSectionProps) => {
+  const queryClient = useQueryClient();
+  const { user, setUser } = useAuthStore();
+  const { data: instruments = [] } = useInstruments({ enabled: true });
+  
+  const [selectedInstrument, setSelectedInstrument] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (user?.instrument) {
+      setSelectedInstrument(user.instrument);
+    }
+  }, [user]);
+
+  const handleSelectInstrument = async (id: number) => {
+    setSelectedInstrument(id);
+    if (user) {
+      setUser({ ...user, instrument: id });
+    }
+    try {
+      await usersAPI.updateInstrument(String(id));
+      toast.success("¡Instrumento guardado! Ahora completa tu evaluación inicial 🎯");
+      queryClient.invalidateQueries({ queryKey: ["assessment", "initial"] });
+      setTimeout(() => setActive("assessment"), 800);
+    } catch {
+      toast.error("No se pudo guardar el instrumento");
+    }
+  };
   const [exploring, setExploring] = React.useState<Set<number>>(() => {
     try {
       return new Set(

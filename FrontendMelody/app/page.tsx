@@ -70,17 +70,17 @@ export default function LandingPage() {
   }, [router]);
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", color: "var(--text-primary)", overflowX: "hidden" }}>
+    <div className="landing-wrapper">
 
       {/* ── NAV ─────────────────────────────────────────── */}
       <nav className={`landing-nav ${scrollY > 50 ? "scrolled" : ""}`}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <div className="nav-brand-icon"><Icon name="music-note" size={18} color="#fff" /></div>
+        <div className="flex-center-gap-10">
+          <div className="nav-brand-icon"><Icon name="music-note" size={18} color="#000" /></div>
           <span className="nav-brand-name">
             Melody<span>Path</span>
           </span>
         </div>
-        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+        <div className="flex-center-gap-12">
           <Link href="/login" className="btn-nav-outline">
             Iniciar sesión
           </Link>
@@ -110,13 +110,13 @@ export default function LandingPage() {
         ))}
 
         <div className="landing-badge">
-          <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--green)", display: "inline-block", animation: "pulse 2s infinite" }} />
+          <span className="pulse-dot" />
           Sistema Inteligente de Aprendizaje Musical
         </div>
 
         <h1 className="landing-h1">
           Aprende música con{" "}
-          <span style={{ color: "var(--text-primary)" }}>
+          <span className="text-primary-color">
             Inteligencia Artificial
           </span>
         </h1>
@@ -126,7 +126,7 @@ export default function LandingPage() {
           analiza tu postura y crea un plan de aprendizaje único para ti.
         </p>
 
-        <div style={{ display: "flex", gap: "14px", flexWrap: "wrap", justifyContent: "center", marginBottom: "60px" }}>
+        <div className="flex-center-wrap-gap-14">
           <Link href="/login" className="landing-btn-primary">
             <Icon name="rocket" size={18} /> Empezar gratis ahora
           </Link>
@@ -137,7 +137,7 @@ export default function LandingPage() {
 
         <div className="landing-stats-bar">
           {STATS.map((s, i) => (
-            <div key={i} style={{ textAlign: "center" }}>
+            <div key={i} className="text-center">
               <div className="landing-stat-value">{s.value}</div>
               <div className="landing-stat-label">{s.label}</div>
             </div>
@@ -156,8 +156,8 @@ export default function LandingPage() {
         </p>
         <div className="landing-instrument-grid">
           {INSTRUMENTS.map((ins, i) => (
-            <div key={i} className="instrument-card">
-              <div style={{ marginBottom: "16px" }}><Icon name={ins.icon} size={40} color="var(--text-primary)" /></div>
+            <div key={i} className="landing-instrument-card">
+              <div className="landing-instrument-icon"><Icon name={ins.icon} size={32} color="var(--accent)" /></div>
               <div className="instrument-name">{ins.name}</div>
               <div className="instrument-lessons">{ins.lessons} lecciones</div>
             </div>
@@ -180,7 +180,7 @@ export default function LandingPage() {
           {FEATURES.map((f, i) => (
             <div key={i} className="feature-card">
               <div className="feature-icon-box">
-                <Icon name={f.icon} size={22} color="var(--text-primary)" />
+                <Icon name={f.icon} size={22} color="var(--accent)" />
               </div>
               <h3 className="feature-title">{f.title}</h3>
               <p className="feature-desc">{f.desc}</p>
@@ -206,7 +206,7 @@ export default function LandingPage() {
             <div key={i} className="landing-flow-step-wrapper">
               <div className="landing-flow-step">
                 <div className="landing-flow-icon">
-                  <Icon name={s.icon} size={26} color="var(--text-primary)" />
+                  <Icon name={s.icon} size={26} color="var(--accent)" />
                   <span className="landing-flow-step-num">{s.step}</span>
                 </div>
                 <div className="landing-flow-title">{s.title}</div>
@@ -241,7 +241,7 @@ export default function LandingPage() {
       {/* ── FOOTER ──────────────────────────────────────── */}
       <footer className="landing-footer">
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <div className="nav-brand-icon" style={{ width: 28, height: 28, fontSize: "0.9rem" }}><Icon name="music-note" size={16} color="#fff" /></div>
+          <div className="nav-brand-icon" style={{ width: 28, height: 28, fontSize: "0.9rem" }}><Icon name="music-note" size={16} color="#000" /></div>
           <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "0.95rem" }}>MelodyPath</span>
         </div>
         <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", margin: 0 }}>

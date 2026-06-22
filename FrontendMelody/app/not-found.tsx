@@ -11,33 +11,33 @@ export default function NotFound() {
       justifyContent: "center",
       gap: "1rem",
       background: "#121212",
-      color: "#F8F9FA",
+      color: "#FFFFFF",
       fontFamily: "system-ui, sans-serif",
       textAlign: "center",
       padding: "24px",
     }}>
-      <LuMusic size={56} color="#F8F9FA" />
-      <h1 style={{ margin: 0, fontSize: "4rem", fontWeight: 900, fontFamily: "var(--font-display)", color: "#10B981" }}>
+      <LuMusic size={56} color="#FFFFFF" />
+      <h1 style={{ margin: 0, fontSize: "4rem", fontWeight: 900, fontFamily: "var(--font-display)", color: "#1ED760" }}>
         404
       </h1>
       <h2 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 600 }}>
         Esta nota no existe
       </h2>
-      <p style={{ margin: 0, color: "#A0A0B0", maxWidth: 400 }}>
+      <p style={{ margin: 0, color: "#B3B3B3", maxWidth: 400 }}>
         La pagina que buscas no se encuentra. Quizas fue movida o el enlace es incorrecto.
       </p>
       <Link
         href="/"
         style={{
           marginTop: "0.5rem",
-          padding: "0.7rem 1.8rem",
-          borderRadius: "10px",
+          padding: "14px 32px",
+          borderRadius: "9999px",
           border: "none",
-          background: "#10B981",
-          color: "#fff",
+          background: "#1ED760",
+          color: "#000000",
           cursor: "pointer",
           fontSize: "0.95rem",
-          fontWeight: 600,
+          fontWeight: 700,
           textDecoration: "none",
           display: "inline-flex",
           alignItems: "center",

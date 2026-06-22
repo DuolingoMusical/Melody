@@ -41,30 +41,52 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       // Puedes renderizar cualquier interfaz de repuesto personalizada
       return (
-        <div className="card fade-in" style={{ 
-          border: "1px solid rgba(239, 68, 68, 0.4)", 
-          background: "rgba(239, 68, 68, 0.05)",
+        <div className="card fade-in" style={{
+          background: "var(--red-glow)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           textAlign: "center",
-          padding: "32px 20px",
-          gap: "12px",
-          margin: "16px 0"
+          padding: "32px 24px",
+          gap: "16px",
+          margin: "16px 0",
+          borderRadius: "16px",
+          border: "1px solid rgba(241, 94, 108, 0.2)"
         }}>
-          <FiAlertCircle size={36} color="var(--red, #ef4444)" />
-          <h4 style={{ margin: 0, color: "var(--text-primary)", fontFamily: "var(--font-display)" }}>
-            Error al cargar componente
-          </h4>
-          <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-secondary)", maxWidth: "300px" }}>
-            {this.props.fallbackMessage || this.state.error?.message || "Ocurrió un problema con esta función."}
-          </p>
+          <div style={{
+            width: "48px",
+            height: "48px",
+            borderRadius: "50%",
+            background: "rgba(241, 94, 108, 0.15)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center"
+          }}>
+            <FiAlertCircle size={24} color="var(--red)" />
+          </div>
+          <div>
+            <h4 style={{ margin: "0 0 8px 0", color: "var(--red)", fontFamily: "var(--font-display)", fontSize: "1.1rem" }}>
+              Componente Caído
+            </h4>
+            <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--text-secondary)", maxWidth: "320px", lineHeight: 1.5 }}>
+              {this.props.fallbackMessage || this.state.error?.message || "Ocurrió un problema aisaldo con esta sección."}
+            </p>
+          </div>
           <button 
-            className="btn btn-sm" 
+            className="btn" 
             onClick={this.handleReset}
-            style={{ marginTop: "8px", display: "flex", alignItems: "center", gap: "6px" }}
+            style={{ 
+              marginTop: "4px", 
+              display: "flex", 
+              alignItems: "center", 
+              gap: "8px",
+              background: "var(--red)",
+              color: "#000",
+              fontWeight: 600,
+              padding: "8px 20px"
+            }}
           >
-            <FiRefreshCcw size={14} />
+            <FiRefreshCcw size={16} />
             Reintentar
           </button>
         </div>

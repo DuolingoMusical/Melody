@@ -94,7 +94,7 @@ export function WelcomeSplash({ userName, onDone }: { userName?: string; onDone:
 
         {/* Welcome card */}
         <div style={{
-          background: "rgba(124,58,237,0.12)", border: "1px solid rgba(124,58,237,0.35)",
+          background: "var(--bg-card)",
           borderRadius: "16px", padding: "18px 24px", marginBottom: "28px",
         }}>
           {userName ? (
@@ -117,8 +117,8 @@ export function WelcomeSplash({ userName, onDone }: { userName?: string; onDone:
         <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap", marginBottom: "28px" }}>
           {["\uD83E\uDD16 IA Personalizada","\uD83C\uDFB9 Piano & Guitarra","\uD83E\uDD41 Bater\u00EDa","\uD83C\uDFA4 Karaoke","\uD83D\uDCCA Progreso en tiempo real"].map(f => (
             <span key={f} style={{
-              background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: "20px", padding: "4px 12px", fontSize: "0.72rem", color: "#9490b5",
+              background: "var(--bg-card)",
+              borderRadius: "9999px", padding: "6px 14px", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600,
             }}>{f}</span>
           ))}
         </div>
@@ -133,10 +133,10 @@ export function WelcomeSplash({ userName, onDone }: { userName?: string; onDone:
         </div>
 
         <button onClick={dismiss} style={{
-          background: "none", border: "1px solid rgba(255,255,255,0.12)",
-          borderRadius: "8px", padding: "7px 20px",
-          color: "#4a4470", fontSize: "0.78rem", cursor: "pointer",
-          transition: "all 0.2s", fontFamily: "inherit",
+          background: "var(--bg-card)", border: "none",
+          borderRadius: "9999px", padding: "8px 24px",
+          color: "var(--text-primary)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer",
+          transition: "var(--transition)", fontFamily: "inherit",
         }}>
           Saltar \u2192
         </button>
@@ -195,9 +195,8 @@ export function OnboardingBanner({ sectionId }: { sectionId: string }) {
   return (
     <div className="fade-in" style={{
       display: "flex", alignItems: "flex-start", gap: "12px",
-      background: "linear-gradient(135deg,rgba(124,58,237,0.12),rgba(6,182,212,0.06))",
-      border: "1px solid rgba(124,58,237,0.3)",
-      borderRadius: "var(--radius-sm)", padding: "12px 14px",
+      background: "var(--bg-card)",
+      borderRadius: "var(--radius)", padding: "14px 18px",
       marginBottom: "18px",
     }}>
       <span style={{ fontSize: "1.3rem", flexShrink: 0, marginTop: "1px" }}>{tip.icon}</span>

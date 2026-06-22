@@ -14,7 +14,7 @@ export default function ConfettiEffect({ count = 40, duration = 3000 }: { count?
   const [particles, setParticles] = useState<Particle[]>([]);
 
   useEffect(() => {
-    const colors = ["#7c3aed", "#ffd93d", "#6bcb77", "#ff6b6b", "#4d96ff", "#ff9f43"];
+    const colors = ["#1ED760", "#FFA42B", "#F15E6C", "#FFFFFF", "#3B82F6", "#FFB020"];
     const items: Particle[] = Array.from({ length: count }, (_, i) => ({
       id: i,
       x: Math.random() * 100,

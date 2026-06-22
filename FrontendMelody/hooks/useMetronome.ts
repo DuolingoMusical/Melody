@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useMetronome() {
   const [bpm, setBpm] = useState(100);
@@ -42,8 +42,23 @@ export function useMetronome() {
   const stop = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
+    
+    if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+      audioCtxRef.current.close();
+    }
+    audioCtxRef.current = null;
+    
     setIsPlaying(false);
     setBeat(0);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        audioCtxRef.current.close();
+      }
+    };
   }, []);
 
   return { bpm, setBpm, isPlaying, beat, beatsPerMeasure, setBeatsPerMeasure, start, stop };

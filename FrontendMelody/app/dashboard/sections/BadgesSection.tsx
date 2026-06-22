@@ -11,11 +11,14 @@ import {
 import { GiMusicalNotes } from "react-icons/gi";
 import { communityAPI } from "../../../lib/api";
 
+import { useUserBadges } from "../../../hooks/useQueries";
+
 interface BadgesSectionProps {
-  badges: any[];
+  Sk?: (props: { w?: string; h?: string; mb?: string; r?: string }) => JSX.Element;
 }
 
-export const BadgesSection = ({ badges }: BadgesSectionProps) => {
+export const BadgesSection = ({ Sk }: BadgesSectionProps) => {
+  const { data: badges = [] } = useUserBadges({ enabled: true });
   const [sharing, setSharing] = React.useState<number | null>(null);
   const [sharedIds, setSharedIds] = React.useState<Set<number>>(new Set());
 
@@ -115,7 +118,7 @@ export const BadgesSection = ({ badges }: BadgesSectionProps) => {
         <div className="grid-3">
           {[
             {
-              icon: <GiMusicalNotes size={20} color="var(--cyan-light)" />,
+              icon: <GiMusicalNotes size={20} color="var(--accent)" />,
               name: "Primera Lección",
               desc: "Completa tu primera lección",
             },
@@ -135,7 +138,7 @@ export const BadgesSection = ({ badges }: BadgesSectionProps) => {
               desc: "Gana reto semanal",
             },
             {
-              icon: <FiBook size={20} color="var(--cyan-light)" />,
+              icon: <FiBook size={20} color="var(--accent)" />,
               name: "Maestro",
               desc: "Nivel 10",
             },

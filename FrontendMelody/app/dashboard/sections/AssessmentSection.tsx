@@ -10,22 +10,21 @@ import { GiGuitarHead, GiMusicalNotes } from "react-icons/gi";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { assessmentAPI } from "../../../lib/api";
+import { useAssessmentInitial } from "../../../hooks/useQueries";
 import type { Question, QuizResult } from "../types";
 
 interface AssessmentSectionProps {
-  assessmentAlreadyDone: boolean;
-  questions: Question[];
-  assessmentInstrument: string | null;
   setActive: (s: string) => void;
 }
 
-export function AssessmentSection({
-  assessmentAlreadyDone,
-  questions,
-  assessmentInstrument,
-  setActive,
-}: AssessmentSectionProps) {
+export function AssessmentSection({ setActive }: AssessmentSectionProps) {
   const queryClient = useQueryClient();
+  const { data: assessmentData } = useAssessmentInitial({ enabled: true });
+  
+  const questions = assessmentData?.questions ?? [];
+  const assessmentInstrument = assessmentData?.instrument ?? null;
+  const assessmentAlreadyDone = assessmentData?.already_done ?? false;
+
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [quizDone, setQuizDone] = useState(false);
   const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
@@ -151,7 +150,7 @@ export function AssessmentSection({
             <button key={i} onClick={()=>setAnswers(a=>({...a,[q.id]:opt}))}
               style={{
                 padding:"13px 18px",borderRadius:"var(--radius-sm)",
-                border:`2px solid ${answers[q.id]===opt?"var(--accent)":"var(--border)"}`,
+                border:`2px solid ${answers[q.id]===opt?"var(--accent)":"var(--bg-elevated)"}`,
                 background:answers[q.id]===opt?"var(--accent-glow)":"var(--bg-secondary)",
                 color:answers[q.id]===opt?"var(--accent-light)":"var(--text-primary)",
                 cursor:"pointer",textAlign:"left",fontFamily:"var(--font-sans)",fontSize:"0.9rem",transition:"var(--transition)"

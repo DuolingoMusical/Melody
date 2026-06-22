@@ -1,43 +1,51 @@
 "use client";
-import React from "react";
+import React, { useState, useRef } from "react";
 import { FiSliders, FiStar, FiArrowRight, FiRefreshCw } from "react-icons/fi";
 import Icon from "../../../components/Icon";
 import { ErrorBoundary } from "../../../components/ErrorBoundary";
-
-// TutorChatBox lives in page.tsx (standalone, outside DashboardPage)
-// and is passed in as a prop so we can render it here.
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { aiAPI } from "../../../lib/api";
+import toast from "react-hot-toast";
 
 interface AiLessonsSectionProps {
-  aiLessons: {
-    mensaje_general: string;
-    lecciones: any[];
-    tokens_usados: number;
-    modo: string;
-    generado_en: string;
-  } | null;
-  aiLessonsLoading: boolean;
-  aiLessonsError: boolean;
-  fetchAiLessons: () => void;
-  sendLessonFeedback: (lessonId: number, feedbackType: "not_interested" | "already_know") => void;
-  feedbackLessonIds: Set<number>;
-  setActiveLesson: (l: any) => void;
   setActive: (id: string) => void;
   Sk: (props: { w?: string; h?: string; mb?: string; r?: string }) => JSX.Element;
   TutorChatBox: React.ComponentType;
 }
 
 export const AiLessonsSection = ({
-  aiLessons,
-  aiLessonsLoading,
-  aiLessonsError,
-  fetchAiLessons,
-  sendLessonFeedback,
-  feedbackLessonIds,
-  setActiveLesson,
   setActive,
   Sk,
   TutorChatBox,
 }: AiLessonsSectionProps) => {
+  const queryClient = useQueryClient();
+  const lastShownLessonIdsRef = useRef<number[]>([]);
+  const [feedbackLessonIds, setFeedbackLessonIds] = useState<Set<number>>(new Set());
+  const [activeLesson, setActiveLesson] = useState<any | null>(null);
+
+  const { data: aiLessons, isLoading: aiLessonsLoading, isError: aiLessonsError, refetch: fetchAiLessons } = useQuery({
+    queryKey: ["aiLessons"],
+    queryFn: async () => {
+      const recent = lastShownLessonIdsRef.current.join(",");
+      const res = await aiAPI.getPersonalizedLessons(recent);
+      const d = res.data;
+      lastShownLessonIdsRef.current = (d?.lecciones || []).map((l: any) => l.id);
+      return d;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const sendLessonFeedback = async (lessonId: number, feedbackType: "not_interested" | "already_know") => {
+    setFeedbackLessonIds(prev => new Set(prev).add(lessonId));
+    queryClient.setQueryData(["aiLessons"], (prev: any) => prev ? { ...prev, lecciones: prev.lecciones.filter((l: any) => l.id !== lessonId) } : prev);
+    try {
+      await aiAPI.sendLessonFeedback(lessonId, feedbackType);
+      toast.success(feedbackType === "already_know" ? "Anotado — no te la volveremos a sugerir 👍" : "Listo, buscaremos otras opciones para ti");
+    } catch {
+      toast.error("No se pudo guardar tu feedback");
+    }
+  };
+
   const levelBadgeClass = (level: string) =>
     level === "beginner"
       ? "badge-green"
@@ -102,7 +110,7 @@ export const AiLessonsSection = ({
           style={{
             textAlign: "center",
             padding: "40px",
-            border: "1px solid var(--red)",
+            background: "var(--red-glow)",
           }}
         >
           <div style={{ fontSize: "3rem", marginBottom: "16px" }}>⚠️</div>
@@ -110,7 +118,7 @@ export const AiLessonsSection = ({
             No se pudo conectar con la IA. Verifica que el servidor esté
             activo.
           </p>
-          <button className="btn btn-primary" onClick={fetchAiLessons}>
+          <button className="btn btn-primary" onClick={() => fetchAiLessons()}>
             Reintentar
           </button>
         </div>
@@ -121,12 +129,12 @@ export const AiLessonsSection = ({
           className="card"
           style={{ textAlign: "center", padding: "40px" }}
         >
-          <div style={{ marginBottom: "16px" }}><Icon name="music-note" size={42} color="var(--cyan-light)" /></div>
+          <div style={{ marginBottom: "16px" }}><Icon name="music-note" size={42} color="var(--accent)" /></div>
           <p className="text-secondary mb-4">
             Pulsa el botón para que Claude genere tus lecciones
             personalizadas.
           </p>
-          <button className="btn btn-primary" onClick={fetchAiLessons}>
+          <button className="btn btn-primary" onClick={() => fetchAiLessons()}>
             Generar recomendaciones con IA
           </button>
         </div>
@@ -139,7 +147,6 @@ export const AiLessonsSection = ({
             className="card mb-6 fade-in-up delay-1"
             style={{
               background: "var(--accent-glow)",
-              border: "1px solid var(--accent)",
               padding: "20px 24px",
             }}
           >
@@ -150,7 +157,7 @@ export const AiLessonsSection = ({
                 alignItems: "flex-start",
               }}
             >
-              <span style={{ flexShrink: 0 }}><Icon name="ai" size={24} color="var(--cyan-light)" /></span>
+              <span style={{ flexShrink: 0 }}><Icon name="ai" size={24} color="var(--accent)" /></span>
               <div>
                 <div
                   style={{
@@ -259,7 +266,6 @@ export const AiLessonsSection = ({
                         fontSize: "0.83rem",
                         lineHeight: 1.6,
                         color: "var(--text-secondary)",
-                        borderLeft: "3px solid var(--accent)",
                       }}
                     >
                       <span
@@ -336,7 +342,7 @@ export const AiLessonsSection = ({
                   <button
                     className="btn-ghost btn-sm"
                     style={{ color: "var(--accent-light)" }}
-                    onClick={fetchAiLessons}
+                    onClick={() => fetchAiLessons()}
                   >
                     Pide más
                   </button>
@@ -362,7 +368,7 @@ export const AiLessonsSection = ({
                 alignItems: "center",
                 gap: "6px",
               }}
-              onClick={fetchAiLessons}
+              onClick={() => fetchAiLessons()}
             >
               <FiRefreshCw size={13} />
               Regenerar recomendaciones
@@ -381,7 +387,7 @@ export const AiLessonsSection = ({
                 border: `1px solid ${
                   aiLessons.modo === "claude"
                     ? "var(--accent)"
-                    : "var(--border)"
+                    : "var(--bg-elevated)"
                 }`,
                 fontSize: "0.65rem",
                 padding: "3px 8px",

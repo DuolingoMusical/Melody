@@ -41,7 +41,7 @@ function ResetPasswordForm() {
     <div style={{ background: "var(--bg-primary)", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "48px" }}>
       <div style={{ width: "100%", maxWidth: "380px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "28px" }}>
-          <div style={{ width: "40px", height: "40px", background: "var(--accent)", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}><LuMusic size={22} color="#fff" /></div>
+          <div style={{ width: "40px", height: "40px", background: "var(--accent)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}><LuMusic size={22} color="#000" /></div>
           <span style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 800 }}>Melody<span style={{ color: "var(--text-secondary)" }}>Path</span></span>
         </div>
 

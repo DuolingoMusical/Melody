@@ -130,7 +130,7 @@ export function PianoSection() {
 
       {/* Learn mode indicator */}
       {mode === "learn" && (
-        <div className="card mb-4 fade-in" style={{ background: "rgba(124,58,237,0.1)", border: "1px solid rgba(124,58,237,0.3)", padding: "12px 16px" }}>
+        <div className="card mb-4 fade-in" style={{ background: "var(--accent-glow)", padding: "12px 16px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
             <div>
               <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "1px" }}>Siguiente nota</span>
@@ -145,7 +145,7 @@ export function PianoSection() {
                     padding: "2px 6px", borderRadius: "4px", fontSize: "0.7rem", fontWeight: 700,
                     background: i < stepIdx ? "rgba(16,185,129,0.2)" : i === stepIdx ? "var(--accent)" : "var(--bg-secondary)",
                     color: i < stepIdx ? "#10b981" : i === stepIdx ? "#fff" : "var(--text-muted)",
-                    border: i === stepIdx ? "none" : "1px solid var(--border)",
+                    border: i === stepIdx ? "none" : "1px solid var(--bg-elevated)",
                   }}>{n}</span>
                 ))}
               </div>
@@ -159,7 +159,7 @@ export function PianoSection() {
       )}
 
       {/* Piano keyboard */}
-      <div className="card" style={{ padding: "20px", background: "linear-gradient(180deg,#1a1a2e,#0f0f1a)", border: "1px solid rgba(124,58,237,0.3)", overflowX: "auto" }}>
+      <div className="card" style={{ padding: "20px", background: "var(--bg-card)", overflowX: "auto" }}>
         <div style={{ position: "relative", width: "560px", height: "160px", userSelect: "none", margin: "0 auto" }}>
 
           {/* White keys — touch support with preventDefault to remove 300ms delay */}
@@ -253,12 +253,12 @@ export function PianoSection() {
       </div>
 
       {/* Keyboard shortcut reference */}
-      <div style={{ marginTop: "14px", padding: "12px 16px", background: "rgba(124,58,237,0.05)", border: "1px solid rgba(124,58,237,0.15)", borderRadius: "var(--radius-sm)", overflowX: "auto" }}>
+      <div style={{ marginTop: "14px", padding: "14px 18px", background: "var(--bg-card)", borderRadius: "var(--radius)", overflowX: "auto" }}>
         <p style={{ fontSize: "0.73rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.9, whiteSpace: "nowrap" }}>
           <strong style={{ color: "var(--accent-light)" }}>⌨ Octava 4:</strong>{" "}
           {["a=C4","w=C#4","s=D4","e=D#4","d=E4","f=F4","t=F#4","g=G4","y=G#4","h=A4","u=A#4","j=B4"].map(s => (
             <span key={s} style={{ marginRight: "8px" }}>
-              <kbd style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "3px", padding: "1px 5px", fontSize: "0.65rem", fontFamily: "monospace", color: "var(--accent-light)" }}>
+              <kbd style={{ background: "var(--bg-secondary)",  borderRadius: "3px", padding: "1px 5px", fontSize: "0.65rem", fontFamily: "monospace", color: "var(--accent-light)" }}>
                 {s.split("=")[0]}
               </kbd>
               {" "}{s.split("=")[1]}{" "}
@@ -268,7 +268,7 @@ export function PianoSection() {
           <strong style={{ color: "var(--accent-light)" }}>Octava 5:</strong>{" "}
           {["k=C5","l=D5","z=G5","x=A5","c=B5"].map(s => (
             <span key={s} style={{ marginRight: "8px" }}>
-              <kbd style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "3px", padding: "1px 5px", fontSize: "0.65rem", fontFamily: "monospace", color: "var(--accent-light)" }}>
+              <kbd style={{ background: "var(--bg-secondary)",  borderRadius: "3px", padding: "1px 5px", fontSize: "0.65rem", fontFamily: "monospace", color: "var(--accent-light)" }}>
                 {s.split("=")[0]}
               </kbd>
               {" "}{s.split("=")[1]}{" "}

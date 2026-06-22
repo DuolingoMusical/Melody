@@ -42,14 +42,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           position="top-center"
           toastOptions={{
             style: {
-              background: "#16161f",
-              color: "#f1f0ff",
-              border: "1px solid #2a2a3a",
-              borderRadius: "10px",
+              background: "#181818",
+              color: "#FFFFFF",
+              borderRadius: "9999px",
               fontFamily: "var(--font-inter)",
+              padding: "12px 20px",
             },
-            success: { iconTheme: { primary: "#10b981", secondary: "#fff" } },
-            error: { iconTheme: { primary: "#ef4444", secondary: "#fff" } },
+            success: { iconTheme: { primary: "#1ED760", secondary: "#000" } },
+            error: { iconTheme: { primary: "#F15E6C", secondary: "#000" } },
           }}
         />
       </body>

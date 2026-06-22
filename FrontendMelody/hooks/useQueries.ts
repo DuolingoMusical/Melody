@@ -6,12 +6,12 @@ import {
   lessonsAPI,
   assessmentAPI,
   exercisesAPI,
-  communityAPI,
 } from "../lib/api";
+import type { Stats, Challenge, Badge, RankingEntry, RankingHistory, Instrument, Lesson, Exercise } from "../app/dashboard/types";
 
 // ── Progress & Stats ──────────────────────────────────
-export function useProgressStats(options: any = {}) {
-  return useQuery({
+export function useProgressStats(options: Record<string, unknown> = {}) {
+  return useQuery<Stats>({
     queryKey: ["progress", "stats"],
     queryFn: async () => {
       const res = await progressAPI.getStats();
@@ -22,8 +22,8 @@ export function useProgressStats(options: any = {}) {
 }
 
 // ── Gamification (Challenges, Badges, Ranking) ─────────
-export function useChallenges(options: any = {}) {
-  return useQuery({
+export function useChallenges(options: Record<string, unknown> = {}) {
+  return useQuery<Challenge[]>({
     queryKey: ["challenges"],
     queryFn: async () => {
       const res = await gamificationAPI.getChallenges();
@@ -33,8 +33,8 @@ export function useChallenges(options: any = {}) {
   });
 }
 
-export function useUserBadges(options: any = {}) {
-  return useQuery({
+export function useUserBadges(options: Record<string, unknown> = {}) {
+  return useQuery<Badge[]>({
     queryKey: ["badges", "user"],
     queryFn: async () => {
       const res = await gamificationAPI.getUserBadges();
@@ -44,8 +44,8 @@ export function useUserBadges(options: any = {}) {
   });
 }
 
-export function useRanking(options: any = {}) {
-  return useQuery({
+export function useRanking(options: Record<string, unknown> = {}) {
+  return useQuery<RankingEntry[]>({
     queryKey: ["ranking"],
     queryFn: async () => {
       const res = await gamificationAPI.getRanking();
@@ -55,8 +55,8 @@ export function useRanking(options: any = {}) {
   });
 }
 
-export function useRankingHistory(options: any = {}) {
-  return useQuery({
+export function useRankingHistory(options: Record<string, unknown> = {}) {
+  return useQuery<RankingHistory[]>({
     queryKey: ["ranking", "history"],
     queryFn: async () => {
       const res = await gamificationAPI.getRankingHistory();
@@ -67,8 +67,8 @@ export function useRankingHistory(options: any = {}) {
 }
 
 // ── Instruments ───────────────────────────────────────
-export function useInstruments(options: any = {}) {
-  return useQuery({
+export function useInstruments(options: Record<string, unknown> = {}) {
+  return useQuery<Instrument[]>({
     queryKey: ["instruments"],
     queryFn: async () => {
       const res = await instrumentsAPI.list();
@@ -79,8 +79,8 @@ export function useInstruments(options: any = {}) {
 }
 
 // ── Lessons & Exercises ────────────────────────────────
-export function useLessons(options: any = {}) {
-  return useQuery({
+export function useLessons(options: Record<string, unknown> = {}) {
+  return useQuery<Lesson[]>({
     queryKey: ["lessons"],
     queryFn: async () => {
       const res = await lessonsAPI.list();
@@ -90,8 +90,8 @@ export function useLessons(options: any = {}) {
   });
 }
 
-export function useExercises(options: any = {}) {
-  return useQuery({
+export function useExercises(options: Record<string, unknown> = {}) {
+  return useQuery<Exercise[]>({
     queryKey: ["exercises"],
     queryFn: async () => {
       const res = await exercisesAPI.list();
@@ -102,8 +102,8 @@ export function useExercises(options: any = {}) {
 }
 
 // ── Initial Assessment ────────────────────────────────
-export function useAssessmentInitial(options: any = {}) {
-  return useQuery({
+export function useAssessmentInitial(options: Record<string, unknown> = {}) {
+  return useQuery<{ questions: import("../app/dashboard/types").Question[]; instrument: string | number | null; already_done: boolean }>({
     queryKey: ["assessment", "initial"],
     queryFn: async () => {
       const res = await assessmentAPI.getInitial();

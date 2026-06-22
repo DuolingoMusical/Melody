@@ -5,17 +5,17 @@ import { FiUsers, FiAward, FiTrendingUp } from "react-icons/fi";
 import { Icon } from "../../../components/Icon";
 import { apiFetch } from "../../../lib/api";
 
+import { useRanking, useRankingHistory } from "../../../hooks/useQueries";
+
 interface CommunitySectionProps {
-  ranking: any[];
-  myRankingHistory: any[];
   Sk: (props: { w?: string; h?: string; mb?: string; r?: string }) => JSX.Element;
 }
 
 export const CommunitySection = ({
-  ranking,
-  myRankingHistory,
   Sk,
 }: CommunitySectionProps) => {
+  const { data: ranking = [] } = useRanking({ enabled: true });
+  const { data: myRankingHistory = [] } = useRankingHistory({ enabled: true });
   const [communities, setCommunities] = React.useState<any[]>([]);
   const [achievements, setAchievements] = React.useState<any[]>([]);
   const [joined, setJoined] = React.useState<Set<number>>(new Set());

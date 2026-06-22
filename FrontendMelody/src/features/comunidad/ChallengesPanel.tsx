@@ -48,8 +48,8 @@ export default function ChallengesPanel({ challenges, loading }: ChallengesPanel
           </div>
           <span style={{
             padding: "0.25rem 0.6rem", borderRadius: 6, fontSize: "0.75rem",
-            background: ch.user_completed ? "rgba(107,203,119,0.15)" : "rgba(124,58,237,0.1)",
-            color: ch.user_completed ? "#6bcb77" : "var(--accent, #7c3aed)",
+            background: ch.user_completed ? "var(--accent-glow)" : "var(--bg-card)",
+            color: ch.user_completed ? "var(--accent)" : "var(--text-secondary)",
             fontWeight: 600,
           }}>
             {ch.user_completed ? "Completado" : `${ch.user_progress || 0}/${ch.target_count}`}

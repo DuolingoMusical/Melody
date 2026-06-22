@@ -71,10 +71,10 @@ export default function StatsSection({ stats, platformStats, API_DOCS, DJANGO_AD
           </h3>
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={levelData} margin={{ top: 5, right: 8, left: -15, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-elevated)" vertical={false} />
               <XAxis dataKey="nivel" tick={{ fill: "var(--text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "0.82rem" }} />
+              <Tooltip contentStyle={{ background: "var(--bg-card)",  borderRadius: "10px", fontSize: "0.82rem" }} />
               <Bar dataKey="lecciones" fill="#10B981" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -93,7 +93,7 @@ export default function StatsSection({ stats, platformStats, API_DOCS, DJANGO_AD
             { label: "Usuarios API", url: `${API_URL}/admin-panel/users/` },
           ].map((link, i) => (
             <a key={i} href={link.url} target="_blank" rel="noreferrer"
-              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid var(--border)", color: "var(--accent-light)", textDecoration: "none", fontSize: "0.875rem" }}>
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 0",  color: "var(--accent-light)", textDecoration: "none", fontSize: "0.875rem" }}>
               {link.label} <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>↗</span>
             </a>
           ))}

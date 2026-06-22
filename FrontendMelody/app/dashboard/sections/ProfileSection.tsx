@@ -270,7 +270,7 @@ export const ProfileSection = ({
               {
                 label: "Nivel",
                 value: stats?.level || 1,
-                color: "var(--cyan-light)",
+                color: "var(--accent)",
               },
               {
                 label: "Racha",
@@ -280,7 +280,7 @@ export const ProfileSection = ({
               {
                 label: "Lecciones",
                 value: stats?.completed_lessons || 0,
-                color: "var(--cyan-light)",
+                color: "var(--accent)",
               },
               {
                 label: "Precisión",

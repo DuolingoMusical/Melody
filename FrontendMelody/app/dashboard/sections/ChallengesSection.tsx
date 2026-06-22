@@ -1,18 +1,33 @@
 "use client";
 import React from "react";
 import { FiZap } from "react-icons/fi";
+import { useChallenges } from "../../../hooks/useQueries";
+import { gamificationAPI } from "../../../lib/api";
+import { useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 
 interface ChallengesSectionProps {
-  challenges: any[];
-  handleCompleteChallenge: (id: number) => void;
   Sk: (props: { w?: string; h?: string; mb?: string; r?: string }) => JSX.Element;
 }
 
 export const ChallengesSection = ({
-  challenges,
-  handleCompleteChallenge,
   Sk,
-}: ChallengesSectionProps) => (
+}: ChallengesSectionProps) => {
+  const queryClient = useQueryClient();
+  const { data: challenges = [] } = useChallenges({ enabled: true });
+
+  const handleCompleteChallenge = async (id: number) => {
+    try {
+      const res = await gamificationAPI.completeChallenge(id);
+      toast.success(res.data.message || "¡Reto avanzado!");
+      queryClient.invalidateQueries({ queryKey: ["challenges"] });
+      queryClient.invalidateQueries({ queryKey: ["progress", "stats"] });
+    } catch {
+      toast.error("Error al completar reto");
+    }
+  };
+
+  return (
   <div>
     <h2
       style={{
@@ -99,4 +114,5 @@ export const ChallengesSection = ({
       ))
     )}
   </div>
-);
+  );
+};

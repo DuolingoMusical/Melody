@@ -197,7 +197,7 @@ export async function fetchCommunityRanking(communityId: number): Promise<Rankin
 }
 
 /** @deprecated Mantenido temporalmente por compatibilidad */
-export const fetchSharedAchievements = async () => [];
+export const fetchSharedAchievements = async () => [] as any[];
 export const likeSharedAchievement = likeCommunityPost;
 export const shareAchievement = createCommunityPost;
 export const likeFeedEntry = likeCommunityPost;

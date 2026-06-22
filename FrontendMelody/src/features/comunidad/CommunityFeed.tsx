@@ -122,7 +122,7 @@ function FeedItem({ entry }: { entry: CommunityPost }) {
         </div>
       )}
 
-      <div className="feed-card__actions flex justify-between items-center" style={{ borderTop: "1px solid var(--border)", paddingTop: "12px" }}>
+      <div className="feed-card__actions flex justify-between items-center" style={{  paddingTop: "12px" }}>
         <button 
           className="btn btn-ghost btn-sm"
           style={{ color: hasLiked ? "var(--primary)" : "var(--text-muted)" }}
@@ -146,7 +146,7 @@ function FeedItem({ entry }: { entry: CommunityPost }) {
           ) : (
             <div className="flex-col gap-3 mb-3">
               {comments.map(c => (
-                <div key={c.id} style={{ paddingBottom: "8px", borderBottom: "1px solid var(--border)" }}>
+                <div key={c.id} style={{ paddingBottom: "8px",  }}>
                   <span className="font-bold text-sm mr-2">{c.user_name}</span>
                   <span className="text-sm text-secondary">{c.content}</span>
                 </div>
@@ -161,7 +161,7 @@ function FeedItem({ entry }: { entry: CommunityPost }) {
             <input 
               type="text" 
               className="input-base" 
-              style={{ flex: 1, padding: "8px", borderRadius: "6px", border: "1px solid var(--border)", background: "var(--bg-surface)", color: "var(--text-base)" }}
+              style={{ flex: 1, padding: "8px", borderRadius: "6px",  background: "var(--bg-surface)", color: "var(--text-base)" }}
               placeholder="Escribe un comentario..." 
               value={newComment}
               onChange={e => setNewComment(e.target.value)}
@@ -211,7 +211,7 @@ export default function CommunityFeed({ communityId, entries, onNewPost, loading
         <form onSubmit={handleCreatePost}>
           <textarea 
             className="input-base" 
-            style={{ width: "100%", minHeight: "80px", padding: "12px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--bg-canvas)", color: "var(--text-base)", resize: "none" }}
+            style={{ width: "100%", minHeight: "80px", padding: "12px", borderRadius: "8px",  background: "var(--bg-canvas)", color: "var(--text-base)", resize: "none" }}
             placeholder="¿Qué quieres compartir con la comunidad hoy?"
             value={newPostContent}
             onChange={e => setNewPostContent(e.target.value)}

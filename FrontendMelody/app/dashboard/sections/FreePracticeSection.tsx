@@ -5,6 +5,7 @@ import { GiPianoKeys } from "react-icons/gi";
 import { MdLightbulb } from "react-icons/md";
 import dynamic from "next/dynamic";
 import { ErrorBoundary } from "../../../components/ErrorBoundary";
+import { useInstruments } from "../../../hooks/useQueries";
 
 const HandPoseCard = dynamic(
   () => import("../../../components/HandPoseCard").then((mod) => mod.HandPoseCard),
@@ -33,16 +34,14 @@ interface PitchState {
 interface FreePracticeSectionProps {
   pitch: PitchState;
   user: any;
-  instruments: any[];
-  selectedInstrument: number | null;
 }
 
 export const FreePracticeSection = ({
   pitch,
   user,
-  instruments,
-  selectedInstrument,
 }: FreePracticeSectionProps) => {
+  const { data: instruments = [] } = useInstruments({ enabled: true });
+  const selectedInstrument = user?.instrument || null;
   const ALL_NOTES = [
     "Do",
     "Do#",
@@ -195,7 +194,7 @@ export const FreePracticeSection = ({
               style={{
                 position: "relative",
                 height: "8px",
-                background: "var(--border)",
+                background: "var(--bg-elevated)",
                 borderRadius: "99px",
                 overflow: "hidden",
                 marginBottom: "6px",
@@ -221,7 +220,6 @@ export const FreePracticeSection = ({
                   height: "14px",
                   borderRadius: "50%",
                   background: centsColor,
-                  border: "2px solid var(--bg-card)",
                   transform: "translate(-50%,-50%)",
                   transition: "left 0.05s, background 0.2s",
                 }}
@@ -271,7 +269,7 @@ export const FreePracticeSection = ({
               style={{
                 flex: 1,
                 height: "5px",
-                background: "var(--border)",
+                background: "var(--bg-elevated)",
                 borderRadius: "99px",
                 overflow: "hidden",
               }}
@@ -373,7 +371,7 @@ export const FreePracticeSection = ({
                         : isActive
                         ? "var(--bg-card-hover)"
                         : "var(--bg-card)",
-                      border: "1px solid var(--border)",
+                      
                       borderRadius: "0 0 6px 6px",
                       display: "flex",
                       alignItems: "flex-end",
@@ -405,7 +403,7 @@ export const FreePracticeSection = ({
                       left: `${pos * 46 + 28}px`,
                       width: "28px",
                       height: "56px",
-                      background: isDetected ? "var(--cyan)" : "var(--bg-primary)",
+                      background: isDetected ? "var(--accent)" : "var(--bg-primary)",
                       borderRadius: "0 0 5px 5px",
                       display: "flex",
                       alignItems: "flex-end",
@@ -417,7 +415,7 @@ export const FreePracticeSection = ({
                       zIndex: 2,
                       transition: "all 0.1s",
                       boxShadow: isDetected
-                        ? "0 0 14px var(--cyan-glow)"
+                        ? "0 0 14px var(--accent-glow-strong)"
                         : "",
                     }}
                   >
@@ -504,7 +502,6 @@ export const FreePracticeSection = ({
             className="card fade-in-up delay-4"
             style={{
               background: "var(--accent-glow)",
-              border: "1px solid var(--accent)",
             }}
           >
             <p
