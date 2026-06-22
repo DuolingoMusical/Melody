@@ -1,0 +1,17 @@
+[build]
+  command   = "npm run build"
+  publish   = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  # Cambia esta URL por la URL real de tu backend en Railway
+  NEXT_PUBLIC_API_URL = "https://tu-proyecto.up.railway.app/api"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Redirige todo al handler de Next.js (necesario para SSR / app router)
+[[redirects]]
+  from   = "/*"
+  to     = "/.netlify/functions/___netlify-handler"
+  status = 200

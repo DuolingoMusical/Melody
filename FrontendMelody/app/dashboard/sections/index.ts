@@ -1,0 +1,12 @@
+export { InstrumentSection } from "./InstrumentSection";
+export { ChallengesSection } from "./ChallengesSection";
+export { ProgressSection } from "./ProgressSection";
+export { BadgesSection } from "./BadgesSection";
+export { CommunitySection } from "./CommunitySection";
+export { LessonsSection } from "./LessonsSection";
+export { ExercisesSection } from "./ExercisesSection";
+export { MelodyEvalSection } from "./MelodyEvalSection";
+export { MetronomeSection } from "./MetronomeSection";
+export { AiLessonsSection } from "./AiLessonsSection";
+export { FreePracticeSection } from "./FreePracticeSection";
+export { ProfileSection } from "./ProfileSection";
