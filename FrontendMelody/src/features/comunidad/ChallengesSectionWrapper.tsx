@@ -15,8 +15,8 @@ export default function ChallengesSectionWrapper() {
             try {
                 const res = await fetchChallenges();
                 setChallenges(res || []);
-            } catch (e) {
-                console.error(e);
+            } catch {
+                // Silently ignore — UI will show empty list
             } finally {
                 setLoading(false);
             }

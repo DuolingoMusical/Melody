@@ -232,13 +232,13 @@ export function RiffHighway({ pitch }: { pitch: PitchState }) {
       </div>
 
       {pitch.error && (
-        <div style={{ background: "rgba(239,68,68,0.1)", border: "1px solid var(--red)", borderRadius: "var(--radius-sm)", padding: "10px 14px", marginBottom: "16px", color: "var(--red)", fontSize: "0.875rem" }}>
+        <div style={{ background: "rgba(255,82,82,0.1)", border: "1px solid var(--red)", borderRadius: "var(--radius-sm)", padding: "10px 14px", marginBottom: "16px", color: "var(--red-light)", fontSize: "0.875rem" }}>
           {pitch.error}
         </div>
       )}
 
       {/* Highway */}
-      <div className="card" style={{ padding: 0, overflow: "hidden", background: "linear-gradient(180deg,#0a0a14,#13131f)" }}>
+      <div className="card" style={{ padding: 0, overflow: "hidden", background: "#121212" }}>
         <div style={{ position: "relative", height: `${highwayHeight}px`, overflow: "hidden" }}>
           {/* Carriles */}
           {STRING_ORDER.map((sid, li) => (

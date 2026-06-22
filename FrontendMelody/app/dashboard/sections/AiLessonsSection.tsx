@@ -121,7 +121,7 @@ export const AiLessonsSection = ({
           className="card"
           style={{ textAlign: "center", padding: "40px" }}
         >
-          <div style={{ marginBottom: "16px" }}><Icon name="music-note" size={42} color="#a78bfa" /></div>
+          <div style={{ marginBottom: "16px" }}><Icon name="music-note" size={42} color="var(--cyan-light)" /></div>
           <p className="text-secondary mb-4">
             Pulsa el botón para que Claude genere tus lecciones
             personalizadas.
@@ -150,7 +150,7 @@ export const AiLessonsSection = ({
                 alignItems: "flex-start",
               }}
             >
-              <span style={{ flexShrink: 0 }}><Icon name="ai" size={24} color="#a78bfa" /></span>
+              <span style={{ flexShrink: 0 }}><Icon name="ai" size={24} color="var(--cyan-light)" /></span>
               <div>
                 <div
                   style={{
@@ -198,7 +198,7 @@ export const AiLessonsSection = ({
                     width: "44px",
                     height: "44px",
                     borderRadius: "var(--radius-sm)",
-                    background: "var(--gradient-main)",
+                    background: "var(--bg-card-hover)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -237,7 +237,7 @@ export const AiLessonsSection = ({
                     >
                       <FiSliders size={11} />
                       {l.duration_minutes} min &nbsp;
-                      <FiStar size={11} color="#f59e0b" />+{l.xp_reward} XP
+                      <FiStar size={11} color="var(--gold)" />+{l.xp_reward} XP
                     </span>
                   </div>
                   <h4

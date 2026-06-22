@@ -228,9 +228,9 @@ export const CommunitySection = ({
                             key={0}
                             size={18}
                             color={
-                              ["#f59e0b", "#9ca3af", "#b45309"][
+                              ["var(--gold)", "var(--text-secondary)", "var(--gold-light)"][
                                 r.position - 1
-                              ] || "#f59e0b"
+                              ] || "var(--gold)"
                             }
                           />,
                         ]

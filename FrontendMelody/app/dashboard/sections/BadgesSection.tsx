@@ -115,32 +115,32 @@ export const BadgesSection = ({ badges }: BadgesSectionProps) => {
         <div className="grid-3">
           {[
             {
-              icon: <GiMusicalNotes size={20} color="#a78bfa" />,
+              icon: <GiMusicalNotes size={20} color="var(--cyan-light)" />,
               name: "Primera Lección",
               desc: "Completa tu primera lección",
             },
             {
-              icon: <FiZap size={20} color="#f97316" />,
+              icon: <FiZap size={20} color="var(--gold)" />,
               name: "Racha 3 días",
               desc: "Practica 3 días seguidos",
             },
             {
-              icon: <FiStar size={20} color="#f59e0b" />,
+              icon: <FiStar size={20} color="var(--gold)" />,
               name: "Puntaje Perfecto",
               desc: "100% en evaluación",
             },
             {
-              icon: <FiAward size={20} color="#f59e0b" />,
+              icon: <FiAward size={20} color="var(--gold)" />,
               name: "Campeón Semanal",
               desc: "Gana reto semanal",
             },
             {
-              icon: <FiBook size={20} color="#60a5fa" />,
+              icon: <FiBook size={20} color="var(--cyan-light)" />,
               name: "Maestro",
               desc: "Nivel 10",
             },
             {
-              icon: <FiCheckCircle size={20} color="#10b981" />,
+              icon: <FiCheckCircle size={20} color="var(--accent)" />,
               name: "Centurión",
               desc: "100 ejercicios",
             },

@@ -216,7 +216,7 @@ export const LessonsSection = ({
               >
                 <FiSliders size={12} />
                 {activeLesson.duration_minutes} min
-                <FiStar size={12} color="#f59e0b" /> +{activeLesson.xp_reward}{" "}
+                <FiStar size={12} color="var(--gold)" /> +{activeLesson.xp_reward}{" "}
                 XP
               </span>
             </div>
@@ -423,17 +423,17 @@ export const LessonsSection = ({
             >
               {level === "beginner" ? (
                 <>
-                  <FiCheckCircle size={14} color="#10b981" />
+                  <FiCheckCircle size={14} color="var(--accent)" />
                   Principiante
                 </>
               ) : level === "intermediate" ? (
                 <>
-                  <FiBarChart2 size={14} color="#f59e0b" />
+                  <FiBarChart2 size={14} color="var(--gold)" />
                   Intermedio
                 </>
               ) : (
                 <>
-                  <FiTrendingUp size={14} color="#ef4444" />
+                  <FiTrendingUp size={14} color="var(--red)" />
                   Avanzado
                 </>
               )}
@@ -483,12 +483,12 @@ export const LessonsSection = ({
                           <div
                             style={{ fontSize: "2rem", marginBottom: "4px" }}
                           >
-                            {premiumLocked ? <Icon name="star" size={32} color="#f59e0b"/> : <Icon name="lock" size={32}/>}
+                            {premiumLocked ? <Icon name="star" size={32} color="var(--gold)"/> : <Icon name="lock" size={32}/>}
                           </div>
                           <span
                             style={{
                               fontSize: "0.7rem",
-                              color: "#ccc",
+                              color: "var(--text-muted)",
                               fontWeight: 600,
                             }}
                           >
@@ -513,7 +513,7 @@ export const LessonsSection = ({
                           className="badge badge-gold"
                           style={{ fontSize: "0.62rem" }}
                         >
-                          <Icon name="star" size={10} color="#f59e0b"/> Premium
+                          <Icon name="star" size={10} color="var(--gold)"/> Premium
                         </span>
                       </div>
                     )}
@@ -692,7 +692,7 @@ export const LessonsSection = ({
                             gap: "3px",
                           }}
                         >
-                          <FiStar size={11} color="#f59e0b" />+{l.xp_reward} XP
+                          <FiStar size={11} color="var(--gold)" />+{l.xp_reward} XP
                         </span>
                       </div>
                     </div>

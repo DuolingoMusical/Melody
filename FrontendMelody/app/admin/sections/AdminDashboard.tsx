@@ -51,15 +51,15 @@ export default function AdminDashboard({ stats, platformStats, currentUser }: { 
             <AreaChart data={chartData} margin={{ top: 5, right: 8, left: -15, bottom: 0 }}>
               <defs>
                 <linearGradient id="adminGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.5} />
-                  <stop offset="95%" stopColor="#7c3aed" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#10B981" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis dataKey="fecha" tick={{ fill: "var(--text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip contentStyle={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "10px", color: "var(--text-primary)", fontSize: "0.82rem" }} />
-              <Area type="monotone" dataKey="usuarios" stroke="#7c3aed" strokeWidth={2.5} fill="url(#adminGrad)" dot={{ fill: "#9d5df0", strokeWidth: 0, r: 4 }} />
+              <Area type="monotone" dataKey="usuarios" stroke="#10B981" strokeWidth={2.5} fill="url(#adminGrad)" dot={{ fill: "#34D399", strokeWidth: 0, r: 4 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

@@ -67,12 +67,8 @@ export const FreePracticeSection = ({
   };
 
   const needlePos = Math.max(0, Math.min(100, 50 + (pitch.cents ?? 0)));
-  const centsColor =
-    Math.abs(pitch.cents) < 10
-      ? "#10b981"
-      : Math.abs(pitch.cents) < 25
-      ? "#f59e0b"
-      : "#ef4444";
+  const centsState = Math.abs(pitch.cents) < 10 ? "ok" : Math.abs(pitch.cents) < 25 ? "warn" : "err";
+  const centsColor = centsState === "ok" ? "var(--accent)" : centsState === "warn" ? "var(--gold)" : "var(--red)";
 
   const INSTRUMENT_TIPS: Record<string, string[]> = {
     Piano: [
@@ -284,7 +280,7 @@ export const FreePracticeSection = ({
                 style={{
                   width: `${Math.min(100, pitch.volume / 2.55)}%`,
                   height: "100%",
-                  background: "var(--gradient-main)",
+                  background: "var(--accent)",
                   transition: "width 0.05s",
                   borderRadius: "99px",
                 }}
@@ -375,8 +371,8 @@ export const FreePracticeSection = ({
                       background: isDetected
                         ? "var(--accent-light)"
                         : isActive
-                        ? "rgba(124,58,237,0.2)"
-                        : "#f0f0f8",
+                        ? "var(--bg-card-hover)"
+                        : "var(--bg-card)",
                       border: "1px solid var(--border)",
                       borderRadius: "0 0 6px 6px",
                       display: "flex",
@@ -388,7 +384,7 @@ export const FreePracticeSection = ({
                       color: isDetected ? "#fff" : "var(--text-muted)",
                       transition: "all 0.1s",
                       boxShadow: isDetected
-                        ? "0 0 16px rgba(124,58,237,0.6)"
+                        ? "0 0 16px var(--accent-glow-strong)"
                         : "",
                     }}
                   >
@@ -409,7 +405,7 @@ export const FreePracticeSection = ({
                       left: `${pos * 46 + 28}px`,
                       width: "28px",
                       height: "56px",
-                      background: isDetected ? "#7c3aed" : "#1a1a2e",
+                      background: isDetected ? "var(--cyan)" : "var(--bg-primary)",
                       borderRadius: "0 0 5px 5px",
                       display: "flex",
                       alignItems: "flex-end",
@@ -421,7 +417,7 @@ export const FreePracticeSection = ({
                       zIndex: 2,
                       transition: "all 0.1s",
                       boxShadow: isDetected
-                        ? "0 0 14px rgba(124,58,237,0.8)"
+                        ? "0 0 14px var(--cyan-glow)"
                         : "",
                     }}
                   >

@@ -200,7 +200,7 @@ export const ExercisesSection = ({
               marginBottom: "16px",
             }}
           >
-            <FiAward size={64} color="#f59e0b" />
+            <FiAward size={64} color="var(--gold)" />
           </div>
           <div
             style={{
@@ -396,12 +396,12 @@ export const ExercisesSection = ({
               color = "var(--text-primary)";
             if (exFeedback) {
               if (opt === exFeedback.correct_answer) {
-                border = "var(--green)";
-                bg = "rgba(16,185,129,0.1)";
-                color = "var(--green)";
+                border = "var(--accent)";
+                bg = "var(--accent-glow)";
+                color = "var(--accent)";
               } else if (opt === exAnswer && !exFeedback.is_correct) {
                 border = "var(--red)";
-                bg = "rgba(239,68,68,0.1)";
+                bg = "var(--accent-glow)";
                 color = "var(--red)";
               }
             } else if (opt === exAnswer) {

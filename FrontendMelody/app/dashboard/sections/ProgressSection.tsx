@@ -83,7 +83,7 @@ const CertificatesGrid = ({
   return (
     <div
       className="card mt-4 fade-in-up"
-      style={{ border: "1px solid rgba(124,58,237,0.2)" }}
+      style={{ border: "1px solid var(--border)" }}
     >
       <h3
         className="section-title mb-3"
@@ -112,10 +112,10 @@ const CertificatesGrid = ({
         {certs.map((c: any, i: number) => {
           const color =
             c.level === "beginner"
-              ? "#10b981"
+              ? "var(--accent)"
               : c.level === "intermediate"
-              ? "#f59e0b"
-              : "#ef4444";
+              ? "var(--gold)"
+              : "var(--red)";
           const pct =
             c.total > 0 ? Math.round((c.completed / c.total) * 100) : 0;
           return (
@@ -396,32 +396,32 @@ export const ProgressSection = ({
           <div className="stats-grid">
             {[
               {
-                icon: <FiAward size={18} color="#f59e0b" />,
+                icon: <FiAward size={18} color="var(--gold)" />,
                 value: `Nivel ${stats.level}`,
                 label: "Nivel actual",
               },
               {
-                icon: <FiStar size={18} color="#f59e0b" />,
+                icon: <FiStar size={18} color="var(--gold)" />,
                 value: xpCount,
                 label: "XP total",
               },
               {
-                icon: <FiZap size={18} color="#f97316" />,
+                icon: <FiZap size={18} color="var(--gold)" />,
                 value: streakCount,
                 label: "Racha (días)",
               },
               {
-                icon: <FiCheckCircle size={18} color="#10b981" />,
+                icon: <FiCheckCircle size={18} color="var(--accent)" />,
                 value: `${accuracyCount}%`,
                 label: "Precisión",
               },
               {
-                icon: <FiBook size={18} color="#60a5fa" />,
+                icon: <FiBook size={18} color="var(--cyan)" />,
                 value: lessonsCount,
                 label: "Lecciones",
               },
               {
-                icon: <FiTarget size={18} color="#a78bfa" />,
+                icon: <FiTarget size={18} color="var(--cyan-light)" />,
                 value: stats.total_exercises,
                 label: "Ejercicios",
               },
@@ -461,12 +461,12 @@ export const ProgressSection = ({
                   <linearGradient id="xpGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop
                       offset="5%"
-                      stopColor="#7c3aed"
+                      stopColor="var(--accent)"
                       stopOpacity={0.5}
                     />
                     <stop
                       offset="95%"
-                      stopColor="#7c3aed"
+                      stopColor="var(--accent)"
                       stopOpacity={0.0}
                     />
                   </linearGradient>
@@ -510,11 +510,11 @@ export const ProgressSection = ({
                 <Area
                   type="monotone"
                   dataKey="xp"
-                  stroke="#7c3aed"
+                  stroke="var(--accent)"
                   strokeWidth={2.5}
                   fill="url(#xpGrad)"
-                  dot={{ fill: "#9d5df0", strokeWidth: 0, r: 4 }}
-                  activeDot={{ r: 6, fill: "#a78bfa" }}
+                  dot={{ fill: "var(--accent-light)", strokeWidth: 0, r: 4 }}
+                  activeDot={{ r: 6, fill: "var(--accent-light)" }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -572,7 +572,7 @@ export const ProgressSection = ({
                 />
                 <Bar
                   dataKey="lecciones"
-                  fill="#06b6d4"
+                  fill="var(--cyan)"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={36}
                 />
@@ -647,7 +647,7 @@ export const ProgressSection = ({
               >
                 <div className="stat-card">
                   <div className="stat-icon">
-                    <FiUsers size={18} color="#a78bfa" />
+                    <FiUsers size={18} color="var(--cyan-light)" />
                   </div>
                   <div
                     className="stat-value"
@@ -663,7 +663,7 @@ export const ProgressSection = ({
                 </div>
                 <div className="stat-card">
                   <div className="stat-icon">
-                    <FiTrendingUp size={18} color="#06b6d4" />
+                    <FiTrendingUp size={18} color="var(--cyan)" />
                   </div>
                   <div
                     className="stat-value"
@@ -677,7 +677,7 @@ export const ProgressSection = ({
                 </div>
                 <div className="stat-card">
                   <div className="stat-icon">
-                    <FiTarget size={18} color="#f59e0b" />
+                    <FiTarget size={18} color="var(--gold)" />
                   </div>
                   <div
                     className="stat-value"
@@ -754,9 +754,8 @@ export const ProgressSection = ({
                     <button
                       className="btn btn-sm"
                       style={{
-                        background:
-                          "linear-gradient(135deg,#f59e0b,#d97706)",
-                        color: "#fff",
+                        background: "var(--gold)",
+                        color: "var(--bg-primary)",
                         border: "none",
                       }}
                       onClick={() => router.push("/premium")}
@@ -778,8 +777,8 @@ export const ProgressSection = ({
             className="card fade-in-up delay-5"
             style={{
               marginTop: "16px",
-              border: "1px solid rgba(124,58,237,0.3)",
-              background: "rgba(88,28,135,0.1)",
+              border: "1px solid var(--border)",
+              background: "var(--bg-secondary)",
             }}
           >
             <div
@@ -1295,7 +1294,7 @@ h1{font-size:2rem;color:#7c3aed;margin-bottom:4px}
                       style={{
                         fontSize: "0.75rem",
                         padding: "4px 8px",
-                        color: "#ef4444",
+                        color: "var(--red)",
                       }}
                     >
                       <Icon name="delete" size={14}/>

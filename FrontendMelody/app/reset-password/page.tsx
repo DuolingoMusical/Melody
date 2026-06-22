@@ -3,7 +3,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { authAPI } from "@/lib/api";
-import { MdMusicNote, MdLock } from "react-icons/md";
+import { LuMusic, LuLock } from "react-icons/lu";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -41,13 +41,13 @@ function ResetPasswordForm() {
     <div style={{ background: "var(--bg-primary)", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "48px" }}>
       <div style={{ width: "100%", maxWidth: "380px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "28px" }}>
-          <div style={{ width: "40px", height: "40px", background: "linear-gradient(135deg,#7c3aed,#06b6d4)", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}><MdMusicNote size={22} color="#fff" /></div>
-          <span style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 800 }}>Melody<span style={{ background: "linear-gradient(135deg,#7c3aed,#06b6d4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Path</span></span>
+          <div style={{ width: "40px", height: "40px", background: "var(--accent)", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}><LuMusic size={22} color="#fff" /></div>
+          <span style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 800 }}>Melody<span style={{ color: "var(--text-secondary)" }}>Path</span></span>
         </div>
 
         {!linkValido ? (
           <div className="card" style={{ textAlign: "center", padding: "32px" }}>
-            <div style={{ marginBottom: "12px" }}><MdLock size={40} color="#ef4444" /></div>
+            <div style={{ marginBottom: "12px" }}><LuLock size={40} color="var(--red)" /></div>
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 800, marginBottom: "8px" }}>Enlace inválido</h2>
             <p className="text-secondary text-sm mb-4">Este enlace de recuperación no es válido o está incompleto. Solicita uno nuevo desde la pantalla de inicio de sesión.</p>
             <button className="btn btn-primary btn-full" onClick={() => router.push("/login")}>Volver a inicio de sesión</button>

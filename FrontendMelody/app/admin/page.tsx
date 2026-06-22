@@ -137,7 +137,7 @@ export default function AdminPage() {
         <div className="nav-right">
           <a href={API_DOCS} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">API Docs ↗</a>
           <a href={`${DJANGO_ADMIN}/`} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">Django Admin ↗</a>
-          <div className="avatar" style={{ background: "linear-gradient(135deg,#ef4444,#f59e0b)" }}>
+          <div className="avatar" style={{ background: "var(--red)" }}>
             {currentUser?.name?.[0] || "A"}
           </div>
           <button className="btn btn-ghost btn-sm" onClick={logout}>Salir</button>

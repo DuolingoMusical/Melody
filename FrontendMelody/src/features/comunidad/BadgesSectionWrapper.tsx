@@ -44,8 +44,8 @@ export default function BadgesSectionWrapper() {
                         setShowBadgeModal(true);
                     }
                 }
-            } catch (e) {
-                console.error(e);
+            } catch {
+                // Silently ignore — UI will fall back to default state
             } finally {
                 setLoading(false);
             }

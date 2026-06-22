@@ -87,8 +87,8 @@ function BreathingPacer() {
           <div style={{
             position: "absolute", inset: 0, margin: "auto", width: "180px", height: "180px",
             top: "50%", left: "50%", transform: `translate(-50%,-50%) scale(${scale})`,
-            borderRadius: "50%", background: "radial-gradient(circle,rgba(124,58,237,0.35),rgba(6,182,212,0.15))",
-            border: "2px solid var(--accent)", transition: "transform 0.1s linear",
+            borderRadius: "50%", background: "var(--bg-card-hover)",
+            border: "2px solid var(--cyan)", transition: "transform 0.1s linear",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             <div>
@@ -154,7 +154,7 @@ function TrillStep() {
     <div style={{ textAlign: "center" }}>
       <div style={{
         width: "120px", height: "120px", borderRadius: "50%", margin: "0 auto 18px",
-        background: "radial-gradient(circle,rgba(6,182,212,0.3),rgba(124,58,237,0.15))",
+        background: "var(--bg-card-hover)",
         border: "2px solid var(--cyan)", display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: "2.2rem", animation: running ? "pulse 0.4s infinite" : "none",
       }}>
@@ -164,7 +164,7 @@ function TrillStep() {
         {done ? "¡Listo! 15 segundos completados." : running ? `Sigue vibrando los labios… ${Math.ceil(DURATION - elapsed)}s` : "Presiona empezar y vibra los labios sin parar por 15 segundos."}
       </p>
       <div style={{ height: "6px", background: "var(--border)", borderRadius: "99px", overflow: "hidden", marginBottom: "16px", maxWidth: "260px", margin: "0 auto 16px" }}>
-        <div style={{ width: `${pct}%`, height: "100%", background: "var(--gradient-main)", transition: "width 0.1s" }} />
+        <div style={{ width: `${pct}%`, height: "100%", background: "var(--accent)", transition: "width 0.1s" }} />
       </div>
       <button className={`btn btn-sm ${running ? "btn-secondary" : "btn-primary"}`} onClick={running ? stop : start}>
         {running ? "⏹ Detener" : done ? "🔁 Repetir" : "▶ Empezar"}
@@ -203,7 +203,7 @@ function SirenStep({ pitch }: { pitch: PitchState }) {
         <div style={{
           position: "absolute", left: "8%", right: "8%", bottom: `${10 + guidePct * 0.7}%`,
           width: "14px", height: "14px", borderRadius: "50%", background: "var(--cyan)",
-          boxShadow: "0 0 12px rgba(6,182,212,0.7)", transition: "bottom 0.1s linear",
+          transition: "bottom 0.1s linear",
           transform: "translateX(-50%)",
         }} />
         <div style={{ position: "absolute", bottom: "6px", left: "8px", fontSize: "0.65rem", color: "var(--text-muted)" }}>Grave</div>

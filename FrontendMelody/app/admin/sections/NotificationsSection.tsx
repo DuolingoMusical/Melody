@@ -38,7 +38,7 @@ export default function NotificationsSection() {
   };
 
   const TYPE_COLORS: Record<string,string> = {
-    info: "#60a5fa", warning: "#f59e0b", success: "#10b981", error: "#ef4444"
+    info: "#3B82F6", warning: "#FFB020", success: "#10B981", error: "#FF5252"
   };
   const TYPE_ICONS: Record<string,string> = {
     info: "ℹ️", warning: "⚠️", success: "✅", error: "❌"

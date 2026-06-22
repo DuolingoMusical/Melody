@@ -55,7 +55,7 @@ export const ChallengesSection = ({
             className="challenge-icon"
             style={{ display: "flex", alignItems: "center" }}
           >
-            <FiZap size={18} color="#f97316" />
+            <FiZap size={18} color="var(--gold)" />
           </span>
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 600 }}>{c.title}</div>

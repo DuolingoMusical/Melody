@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   progressAPI,
   gamificationAPI,
@@ -7,8 +7,6 @@ import {
   assessmentAPI,
   exercisesAPI,
   communityAPI,
-  adminAPI,
-  authAPI,
 } from "../lib/api";
 
 // ── Progress & Stats ──────────────────────────────────
@@ -97,40 +95,6 @@ export function useExercises(options: any = {}) {
     queryKey: ["exercises"],
     queryFn: async () => {
       const res = await exercisesAPI.list();
-      return Array.isArray(res.data) ? res.data : res.data.results || [];
-    },
-    ...options,
-  });
-}
-
-// ── Admin ─────────────────────────────────────────────
-export function useAdminStats(options: any = {}) {
-  return useQuery({
-    queryKey: ["admin", "stats"],
-    queryFn: async () => {
-      const res = await adminAPI.getStats();
-      return res.data;
-    },
-    ...options,
-  });
-}
-
-export function useAdminPlatformStats(options: any = {}) {
-  return useQuery({
-    queryKey: ["admin", "platform-stats"],
-    queryFn: async () => {
-      const res = await adminAPI.getPlatformStats();
-      return res.data;
-    },
-    ...options,
-  });
-}
-
-export function useAdminUsers(options: any = {}) {
-  return useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: async () => {
-      const res = await adminAPI.getUsers();
       return Array.isArray(res.data) ? res.data : res.data.results || [];
     },
     ...options,

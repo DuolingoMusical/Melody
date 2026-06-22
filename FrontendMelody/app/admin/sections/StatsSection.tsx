@@ -75,7 +75,7 @@ export default function StatsSection({ stats, platformStats, API_DOCS, DJANGO_AD
               <XAxis dataKey="nivel" tick={{ fill: "var(--text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip contentStyle={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "0.82rem" }} />
-              <Bar dataKey="lecciones" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="lecciones" fill="#10B981" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

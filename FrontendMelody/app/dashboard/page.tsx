@@ -311,23 +311,19 @@ export default function DashboardPage() {
     { id:"assessment",  icon:<FiClipboard size={16}/>, label:"Evaluación inicial" },
     { id:"instrument",  icon:<GiGuitarHead size={16}/>, label:"Mi instrumento" },
     { id:"lessons",     icon:<FiBook size={16}/>, label:"Lecciones" },
-    { id:"ai-lessons",  icon:<FiSliders size={16}/>, label:<>Lecciones IA <Icon name="star" size={12} color="#f59e0b" /></> },
+    { id:"ai-lessons",  icon:<FiSliders size={16}/>, label:<>Lecciones IA <Icon name="star" size={12} color="var(--gold)" /></> },
     { id:"exercises",   icon:<FiTarget size={16}/>, label:"Ejercicios" },
     { id:"notes",       icon:<GiPianoKeys size={16}/>, label:"Notas musicales" },
-    { id:"intervals",   icon:<Icon name="music-note" size={16} />, label:<>Intervalos <Icon name="star" size={12} color="#f59e0b" /></> },
+    { id:"intervals",   icon:<Icon name="music-note" size={16} />, label:<>Intervalos <Icon name="star" size={12} color="var(--gold)" /></> },
     { id:"melody-eval", icon:<FiBarChart2 size={16}/>, label:"Evaluar melodía" },
-    { id:"warmup",     icon:<Icon name="mic" size={16} />, label:"Calentamiento vocal" },
-    { id:"karaoke",    icon:<FiMusic size={16}/>, label:"Karaoke" },
-    { id:"drums",     icon:<Icon name="drums" size={16} />, label:"Batería" },
-    { id:"piano",     icon:<Icon name="piano" size={16} />, label:"Piano" },
-    { id:"chords",    icon:<Icon name="graphic-eq" size={16} />, label:"Acordes" },
-    { id:"tuner",     icon:<Icon name="graphic-eq" size={16} />, label:"Afinador" },
-    // OLD_MARKER_drums     icon:<span style={{fontSize:"1rem",lineHeight:1}}>{"\uD83E\uDD41"}</span>, label:"Batería" },
-    { id:"piano",     icon:<span style={{fontSize:"1rem",lineHeight:1}}>{"\uD83C\uDFA7"}</span>, label:"Piano" },
-    { id:"chords",    icon:<span style={{fontSize:"1rem",lineHeight:1}}>{"\uD83C\uDFB8"}</span>, label:"Acordes" },
-    { id:"tuner",     icon:<span style={{fontSize:"1rem",lineHeight:1}}>{"\uD83C\uDF9A"}</span>, label:"Afinador" },
-    { id:"metronome",  icon:<FiTarget size={16}/>, label:"Metrónomo" },
-    { id:"practice",   icon:<FiMusic size={16}/>, label:"Práctica libre" },
+    { id:"warmup",      icon:<Icon name="mic" size={16} />, label:"Calentamiento vocal" },
+    { id:"karaoke",     icon:<FiMusic size={16}/>, label:"Karaoke" },
+    { id:"drums",       icon:<Icon name="drums" size={16} />, label:"Batería" },
+    { id:"piano",       icon:<Icon name="piano" size={16} />, label:"Piano" },
+    { id:"chords",      icon:<Icon name="graphic-eq" size={16} />, label:"Acordes" },
+    { id:"tuner",       icon:<Icon name="tune" size={16} />, label:"Afinador" },
+    { id:"metronome",   icon:<Icon name="timer" size={16} />, label:"Metrónomo" },
+    { id:"practice",    icon:<FiMusic size={16}/>, label:"Práctica libre" },
     { id:"challenges",  icon:<FiZap size={16}/>, label:"Retos" },
     { id:"progress",    icon:<FiTrendingUp size={16}/>, label:"Mi progreso" },
     { id:"badges",      icon:<FiAward size={16}/>, label:"Insignias" },
@@ -348,7 +344,7 @@ export default function DashboardPage() {
   );
 
   // ── Confetti component ────────────────────────────────
-  const CONF_COLORS = ["#7c3aed","#06b6d4","#f59e0b","#10b981","#a78bfa","#60a5fa","#f97316","#ec4899"];
+  const CONF_COLORS = ["#10B981","#FFB020","#3B82F6","#F8F9FA","#34D399","#FFC857","#60A5FA","#A0A0B0"];
   const ConfettiShow = () => {
     const pieces = Array.from({length:75},(_,i)=>({
       id:i,
@@ -407,10 +403,9 @@ export default function DashboardPage() {
     return (
       <div className="fade-in">
         <div className="card" style={{textAlign:"center",padding:"50px 30px",maxWidth:"500px",margin:"40px auto",
-          background:"linear-gradient(135deg,rgba(245,158,11,0.08),rgba(217,119,6,0.04))",
-          border:"1px solid rgba(245,158,11,0.3)"}}>
-          <div style={{marginBottom:"16px"}}><Icon name="premium" size={48} color="#f59e0b" /></div>
-          <h2 style={{fontFamily:"var(--font-display)",fontSize:"1.4rem",marginBottom:"8px",color:"#f59e0b"}}>
+          border:"1px solid var(--border-light)"}}>
+          <div style={{marginBottom:"16px"}}><Icon name="premium" size={48} color="var(--gold)" /></div>
+          <h2 style={{fontFamily:"var(--font-display)",fontSize:"1.4rem",marginBottom:"8px"}}>
             Contenido Premium
           </h2>
           <p style={{fontSize:"0.9rem",color:"var(--text-secondary)",marginBottom:"6px"}}>
@@ -419,14 +414,14 @@ export default function DashboardPage() {
           <p style={{fontSize:"0.8rem",color:"var(--text-muted)",marginBottom:"20px"}}>
             Actualiza tu plan para desbloquear lecciones avanzadas, análisis con IA, karaoke completo y más.
           </p>
-          <button className="btn" style={{background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff",border:"none",padding:"10px 28px",fontSize:"0.9rem"}}
+          <button className="btn btn-gold" style={{padding:"10px 28px",fontSize:"0.9rem"}}
             onClick={() => router.push("/premium")}>
             Ver planes Premium
           </button>
           <div style={{marginTop:"20px",display:"flex",flexDirection:"column",gap:"8px",textAlign:"left",maxWidth:"300px",margin:"20px auto 0"}}>
             {["Lecciones avanzadas exclusivas","Análisis de desempeño con IA","Karaoke ilimitado","Visión artificial avanzada","Certificados personalizados","Soporte prioritario"].map((f,i) => (
               <div key={i} style={{display:"flex",alignItems:"center",gap:"8px",fontSize:"0.78rem",color:"var(--text-secondary)"}}>
-                <span style={{color:"#f59e0b"}}>✓</span>{f}
+                <Icon name="check" size={14} color="var(--text-muted)" />{f}
               </div>
             ))}
           </div>
@@ -472,12 +467,12 @@ export default function DashboardPage() {
           <span className="nav-brand-name">Melody<span>Path</span></span>
         </div>
         <div className="nav-right">
-          {stats && <div className="xp-pill" style={{display:"flex",alignItems:"center",gap:"4px"}}><FiStar size={13} color="#f59e0b"/> {stats.xp} XP</div>}
-          {stats && <div className="xp-pill" style={{color:"var(--cyan)",display:"flex",alignItems:"center",gap:"4px"}}><FiZap size={13} color="#f97316"/> {stats.streak}</div>}
+          {stats && <div className="xp-pill" style={{display:"flex",alignItems:"center",gap:"4px"}}><FiStar size={13} color="var(--gold)"/> {stats.xp} XP</div>}
+          {stats && <div className="xp-pill" style={{color:"var(--text-secondary)",display:"flex",alignItems:"center",gap:"4px"}}><FiZap size={13} color="var(--gold)"/> {stats.streak}</div>}
           {user?.is_premium ? (
             <span className="badge badge-gold" style={{fontSize:"0.7rem"}}>Premium</span>
           ) : (
-            <button className="btn btn-sm" style={{background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff",border:"none"}}
+            <button className="btn btn-sm btn-gold"
               onClick={()=>router.push("/premium")}>
               Hazte Premium
             </button>
@@ -495,13 +490,13 @@ export default function DashboardPage() {
             </button>
           ))}
           <span className="sidebar-label">Aprendizaje</span>
-          {nav.slice(2,15).map(item=>(
+          {nav.slice(2,17).map(item=>(
             <button key={item.id} className={`sidebar-item ${active===item.id?"active":""}`} onClick={()=>setActive(item.id)}>
               <span className="icon">{item.icon}</span>{item.label}
             </button>
           ))}
           <span className="sidebar-label">Social</span>
-          {nav.slice(15).map(item=>(
+          {nav.slice(17).map(item=>(
             <button key={item.id} className={`sidebar-item ${active===item.id?"active":""}`} onClick={()=>setActive(item.id)}>
               <span className="icon">{item.icon}</span>{item.label}
             </button>

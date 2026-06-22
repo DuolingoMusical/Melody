@@ -60,8 +60,8 @@ export default function BadgeUnlockedModal({
       await createCommunityPost(Number(selectedCommunity), message, badge.id);
       setShared(true);
       setTimeout(() => onClose(), 2000);
-    } catch (e) {
-      console.error(e);
+    } catch {
+      setShared(false);
       setSharing(false);
     }
   };

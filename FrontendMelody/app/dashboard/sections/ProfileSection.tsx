@@ -91,14 +91,14 @@ export const ProfileSection = ({
               height: "80px",
               borderRadius: "50%",
               margin: "0 auto 14px",
-              background: "linear-gradient(135deg,#7c3aed,#06b6d4)",
+              background: "var(--accent)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "2rem",
               fontWeight: 900,
               color: "#fff",
-              boxShadow: "0 0 20px rgba(124,58,237,0.4)",
+              boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
             }}
           >
             {user?.name?.[0]?.toUpperCase() || "U"}
@@ -266,26 +266,26 @@ export const ProfileSection = ({
             }}
           >
             {[
-              { label: "XP Total", value: stats?.xp || 0, color: "#f59e0b" },
+              { label: "XP Total", value: stats?.xp || 0, color: "var(--gold)" },
               {
                 label: "Nivel",
                 value: stats?.level || 1,
-                color: "#7c3aed",
+                color: "var(--cyan-light)",
               },
               {
                 label: "Racha",
                 value: `${stats?.streak || 0} días`,
-                color: "#f97316",
+                color: "var(--gold)",
               },
               {
                 label: "Lecciones",
                 value: stats?.completed_lessons || 0,
-                color: "#60a5fa",
+                color: "var(--cyan-light)",
               },
               {
                 label: "Precisión",
                 value: `${stats?.accuracy_percent || 0}%`,
-                color: "#10b981",
+                color: "var(--accent)",
               },
             ].map((s, i) => (
               <div

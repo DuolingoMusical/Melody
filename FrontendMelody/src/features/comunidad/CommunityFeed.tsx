@@ -72,8 +72,8 @@ function FeedItem({ entry }: { entry: CommunityPost }) {
         try {
           const res = await fetchPostComments(entry.id);
           setComments(res);
-        } catch (e) {
-          console.error(e);
+        } catch {
+          // Silently ignore — comments are non-critical
         } finally {
           setCommentsLoading(false);
         }
@@ -92,8 +92,8 @@ function FeedItem({ entry }: { entry: CommunityPost }) {
       setComments([...comments, comment]);
       setNewComment("");
       entry.comments_count = (entry.comments_count || 0) + 1;
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Silently ignore — comment will roll back locally
     } finally {
       setIsCommenting(false);
     }
@@ -189,8 +189,8 @@ export default function CommunityFeed({ communityId, entries, onNewPost, loading
       const post = await createCommunityPost(communityId, newPostContent);
       onNewPost(post);
       setNewPostContent("");
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Silently ignore — post creation will not roll back visually
     } finally {
       setIsPosting(false);
     }

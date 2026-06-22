@@ -80,7 +80,9 @@ export function NoteTrainerSection({ pitch, sfx }: { pitch: PitchState; sfx: Sfx
   const BLACK_KEYS: Record<number,string> = {0:"Do#",1:"Re#",3:"Fa#",4:"Sol#",5:"La#"};
 
   const needlePos = Math.max(0, Math.min(100, 50 + (pitch.cents ?? 0)));
-  const centsColor = Math.abs(pitch.cents) < 10 ? "#10b981" : Math.abs(pitch.cents) < 25 ? "#f59e0b" : "#ef4444";
+  const centsState = Math.abs(pitch.cents) < 10 ? "ok" : Math.abs(pitch.cents) < 25 ? "warn" : "err";
+  const centsColor = centsState === "ok" ? "var(--accent)" : centsState === "warn" ? "var(--gold)" : "var(--red)";
+  const centsGlow  = centsState === "ok" ? "var(--accent-glow-strong)" : centsState === "warn" ? "var(--gold-glow)" : "var(--red-glow)";
   const pitchMatchesTarget = pitch.note && currentNote && (
     pitch.note === currentNote || pitch.note.replace("#","") === currentNote
   );
@@ -95,13 +97,13 @@ export function NoteTrainerSection({ pitch, sfx }: { pitch: PitchState; sfx: Sfx
 
       {/* Score + mode toggle */}
       <div style={{display:"flex",gap:"12px",alignItems:"center",marginBottom:"20px",flexWrap:"wrap"}}>
-        <div className="stat-card fade-in-up delay-1" style={{minWidth:"110px",textAlign:"center"}}>
-          <div className="stat-icon"><FiCheckCircle size={18} color="#10b981"/></div>
+          <div className="stat-card fade-in-up delay-1" style={{minWidth:"110px",textAlign:"center"}}>
+          <div className="stat-icon"><FiCheckCircle size={18} color="var(--accent)"/></div>
           <div className="stat-value">{noteScore.correct}</div>
           <div className="stat-label">Correctas</div>
         </div>
         <div className="stat-card fade-in-up delay-2" style={{minWidth:"110px",textAlign:"center"}}>
-          <div className="stat-icon"><FiTarget size={18} color="#a78bfa"/></div>
+          <div className="stat-icon"><FiTarget size={18} color="var(--cyan-light)"/></div>
           <div className="stat-value">{noteScore.total > 0 ? Math.round(noteScore.correct/noteScore.total*100) : 0}%</div>
           <div className="stat-label">Precisión</div>
         </div>
@@ -138,7 +140,7 @@ export function NoteTrainerSection({ pitch, sfx }: { pitch: PitchState; sfx: Sfx
             </p>
             <div style={{
               fontFamily:"var(--font-display)",fontSize:"4rem",fontWeight:900,
-              color: pitch.note ? (pitchMatchesTarget ? "#10b981" : "var(--text-primary)") : "var(--text-muted)",
+              color: pitch.note ? (pitchMatchesTarget ? "var(--accent)" : "var(--text-primary)") : "var(--text-muted)",
               transition:"color 0.3s",marginBottom:"4px",lineHeight:1,
             }}>
               {pitch.note || "—"}
@@ -155,7 +157,7 @@ export function NoteTrainerSection({ pitch, sfx }: { pitch: PitchState; sfx: Sfx
                   width:"14px",height:"14px",background:centsColor,
                   borderRadius:"50%",transform:"translateX(-50%)",
                   transition:"left 0.1s,background 0.2s",
-                  boxShadow:`0 0 8px ${centsColor}80`,
+                  boxShadow:`0 0 8px ${centsGlow}`,
                 }}/>
               </div>
               <div style={{display:"flex",justifyContent:"space-between",fontSize:"0.65rem",color:"var(--text-muted)"}}>
@@ -166,16 +168,16 @@ export function NoteTrainerSection({ pitch, sfx }: { pitch: PitchState; sfx: Sfx
             <div style={{display:"flex",alignItems:"center",gap:"8px",marginBottom:"16px"}}>
               <FiSliders size={12} color="var(--text-muted)"/>
               <div style={{flex:1,height:"4px",background:"var(--border)",borderRadius:"99px",overflow:"hidden"}}>
-                <div style={{width:`${Math.min(100,pitch.volume/2.55)}%`,height:"100%",background:"var(--gradient-main)",transition:"width 0.05s",borderRadius:"99px"}}/>
+                <div style={{width:`${Math.min(100,pitch.volume/2.55)}%`,height:"100%",background:"var(--accent)",transition:"width 0.05s",borderRadius:"99px"}}/>
               </div>
             </div>
             {pitch.note && currentNote && (
               <div style={{
                 padding:"8px 14px",borderRadius:"var(--radius-sm)",
-                background: pitchMatchesTarget ? "rgba(16,185,129,0.15)" : "rgba(124,58,237,0.1)",
-                border:`1px solid ${pitchMatchesTarget ? "var(--green)" : "var(--border)"}`,
+                background: pitchMatchesTarget ? "var(--accent-glow)" : "var(--bg-secondary)",
+                border:`1px solid ${pitchMatchesTarget ? "var(--accent)" : "var(--border)"}`,
                 fontSize:"0.8rem",fontWeight:600,
-                color: pitchMatchesTarget ? "var(--green)" : "var(--text-secondary)",
+                color: pitchMatchesTarget ? "var(--accent)" : "var(--text-secondary)",
               }}>
                 {pitchMatchesTarget ? `✓ ¡${pitch.note} detectada! Espera...` : `Buscando: ${currentNote}`}
               </div>
@@ -202,22 +204,23 @@ export function NoteTrainerSection({ pitch, sfx }: { pitch: PitchState; sfx: Sfx
           </div>
 
           {/* Piano keyboard */}
-          <div style={{position:"relative",height:"120px",display:"flex",justifyContent:"center",marginBottom:"20px"}}>
-            <div style={{position:"relative",display:"flex",gap:"3px"}}>
+          <div style={{position:"relative",display:"flex",justifyContent:"center",marginBottom:"20px",padding:"0 4px"}}>
+            <div style={{position:"relative",display:"flex",gap:"3px",paddingTop:"0"}}>
               {WHITE_KEYS.map((note,i) => {
                 const isAnswer  = noteAnswer === note;
                 const isCorrect = noteFeedback==="correct" && isAnswer;
                 const isWrong   = noteFeedback==="wrong"   && isAnswer;
                 const isTarget  = noteFeedback==="wrong"   && note === currentNote;
                 const isMicHit  = micMode && pitch.note === note && pitch.isListening;
-                let bg = "#f8f8f8";
-                if (isCorrect || isTarget) bg = "#10b981";
-                else if (isWrong) bg = "#ef4444";
-                else if (isMicHit) bg = "#a78bfa";
+                let bg = "#F8F9FA";
+                if (isCorrect || isTarget) bg = "var(--accent)";
+                else if (isWrong) bg = "var(--red)";
+                else if (isMicHit) bg = "var(--cyan-light)";
+                const isLastKey = i === WHITE_KEYS.length - 1;
                 return (
                   <button key={note} onClick={() => handleNoteAnswer(note)}
                     onTouchStart={(e) => { e.preventDefault(); handleNoteAnswer(note); }}
-                    style={{width:"52px",height:"110px",background:bg,border:"1px solid #ccc",borderRadius:"0 0 8px 8px",cursor:noteFeedback?"default":"pointer",color:"#222",fontSize:"0.75rem",fontWeight:700,display:"flex",alignItems:"flex-end",justifyContent:"center",paddingBottom:"10px",position:"relative",zIndex:1,transition:"all 0.15s",boxShadow:isCorrect||isTarget?"0 0 12px rgba(16,185,129,0.5)":isMicHit?"0 0 14px rgba(167,139,250,0.7)":""}}>
+                    style={{width:"52px",height:"160px",background:bg,border:"1px solid var(--border-light)",borderRight: isLastKey ? "1px solid var(--border-light)" : "none",borderRadius:"0 0 6px 6px",cursor:noteFeedback?"default":"pointer",color:"#222",fontSize:"0.7rem",fontWeight:700,display:"flex",alignItems:"flex-end",justifyContent:"center",paddingBottom:"8px",position:"relative",zIndex:1,transition:"all 0.15s",boxShadow: isCorrect || isTarget ? "0 0 12px var(--accent-glow-strong)" : isMicHit ? "0 0 12px var(--cyan-glow)" : "none"}}>
                     {note}
                     {/* Black keys */}
                     {i < WHITE_KEYS.length && BLACK_KEYS[i] && (
@@ -225,13 +228,15 @@ export function NoteTrainerSection({ pitch, sfx }: { pitch: PitchState; sfx: Sfx
                         onClick={(e) => { e.stopPropagation(); handleNoteAnswer(BLACK_KEYS[i]); }}
                         onTouchStart={(e) => { e.preventDefault(); e.stopPropagation(); handleNoteAnswer(BLACK_KEYS[i]); }}
                         style={{
-                          position:"absolute",top:"-110px",left:"calc(100% - 16px)",
-                          width:"32px",height:"70px",
-                          background: (micMode && pitch.note === BLACK_KEYS[i] && pitch.isListening) ? "#7c3aed" : "#1a1a2e",
-                          borderRadius:"0 0 5px 5px",cursor:noteFeedback?"default":"pointer",
+                          position:"absolute",top:"0",left:"calc(100% - 18px)",
+                          width:"30px",height:"100px",
+                          background: (micMode && pitch.note === BLACK_KEYS[i] && pitch.isListening) ? "var(--cyan)" : "#0a0a12",
+                          border:"1px solid var(--border)",
+                          borderRadius:"0 0 4px 4px",cursor:noteFeedback?"default":"pointer",
                           color:"#fff",fontSize:"0.6rem",fontWeight:700,zIndex:2,
                           display:"flex",alignItems:"flex-end",justifyContent:"center",paddingBottom:"6px",
                           transition:"all 0.15s",
+                          boxShadow: (micMode && pitch.note === BLACK_KEYS[i] && pitch.isListening) ? "0 0 8px var(--cyan-glow)" : "0 2px 4px rgba(0,0,0,0.4)",
                         }}
                       >
                         {BLACK_KEYS[i]}

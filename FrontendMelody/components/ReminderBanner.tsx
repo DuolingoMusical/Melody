@@ -33,11 +33,11 @@ export function ReminderBanner({ streak }: { streak: number }) {
       {streak > 0 && !dismissedToday && (
         <div className="card fade-in-up" style={{
           display: "flex", alignItems: "center", gap: "12px", padding: "12px 16px", marginBottom: "10px",
-          background: "rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.3)",
+          background: "rgba(255,176,32,0.08)", border: "1px solid rgba(255,176,32,0.3)",
         }}>
           <span style={{ fontSize: "1.4rem" }}>🔥</span>
           <p style={{ flex: 1, fontSize: "0.85rem", margin: 0, color: "var(--text-secondary)" }}>
-            Llevas <strong style={{ color: "#f97316" }}>{streak} días</strong> de racha. ¡No la pierdas, practica algo hoy!
+            Llevas <strong style={{ color: "var(--gold)" }}>{streak} días</strong> de racha. ¡No la pierdas, practica algo hoy!
           </p>
           <button className="btn btn-ghost btn-sm" onClick={dismiss} style={{ color: "var(--text-muted)" }}>✕</button>
         </div>

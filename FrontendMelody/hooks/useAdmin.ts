@@ -64,15 +64,13 @@ export function useTogglePremium() {
   });
 }
 
-// Nota: Send notification asume que existe un endpoint en adminAPI, si no, se define o implementa.
+// ── Mutations ─────────────────────────────────────────
 export function useSendAdminNotification() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (payload: { title: string, message: string, target_audience?: string }) => {
-      // Endpoint simulado, requeriría implementarse en adminAPI
-      // const res = await adminAPI.sendNotification(payload);
-      // return res.data;
-      return new Promise(resolve => setTimeout(() => resolve({ success: true }), 1000));
+      const res = await adminAPI.sendNotification(payload);
+      return res.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });

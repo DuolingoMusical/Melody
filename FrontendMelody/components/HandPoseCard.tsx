@@ -10,14 +10,14 @@ import { useHandPose, type FingerFeedback } from "../hooks/useHandPose";
 import Icon from "./Icon";
 
 const FINGER_STATUS_COLOR: Record<string, string> = {
-  good: "#10b981",
-  warn: "#f59e0b",
-  bad: "#ef4444",
+  good: "#10B981",
+  warn: "#FFB020",
+  bad: "#FF5252",
 };
 const OVERALL_COLOR: Record<string, string> = {
-  good: "#10b981",
-  warning: "#f59e0b",
-  bad: "#ef4444",
+  good: "#10B981",
+  warning: "#FFB020",
+  bad: "#FF5252",
   none: "var(--text-muted)",
 };
 
@@ -119,7 +119,7 @@ export function HandPoseCard({ instrumentName, pitch }: HandPoseCardProps) {
           aspectRatio: "4/3",
           borderRadius: "var(--radius-sm)",
           overflow: "hidden",
-          background: "#0a0a18",
+          background: "#121212",
           display: hand.isActive ? "block" : "none",
         }}
       >
@@ -167,7 +167,7 @@ export function HandPoseCard({ instrumentName, pitch }: HandPoseCardProps) {
               style={{
                 fontSize: "1.3rem",
                 fontWeight: 900,
-                color: Math.abs(pitch.cents) < 10 ? "#10b981" : "#f59e0b",
+                color: Math.abs(pitch.cents) < 10 ? "var(--accent)" : "var(--gold)",
                 fontFamily: "var(--font-display)",
               }}
             >
@@ -181,7 +181,7 @@ export function HandPoseCard({ instrumentName, pitch }: HandPoseCardProps) {
             <span
               style={{
                 fontSize: "0.7rem",
-                color: Math.abs(pitch.cents) < 10 ? "#10b981" : "#f59e0b",
+                color: Math.abs(pitch.cents) < 10 ? "var(--accent)" : "var(--gold)",
               }}
             >
               {Math.abs(pitch.cents) < 10
@@ -234,7 +234,7 @@ export function HandPoseCard({ instrumentName, pitch }: HandPoseCardProps) {
               : posture.message}
           </p>
           {!posture.wristOk && hand.handsDetected > 0 && (
-            <p style={{ fontSize: "0.75rem", margin: "6px 0 0", color: "#f59e0b" }}>
+            <p style={{ fontSize: "0.75rem", margin: "6px 0 0", color: "var(--gold)" }}>
               ⚠ Muñeca: mantén la muñeca alineada con el antebrazo para prevenir
               lesiones.
             </p>
@@ -324,7 +324,7 @@ export function HandPoseCard({ instrumentName, pitch }: HandPoseCardProps) {
                 {" "}Nota:{" "}
                 <strong
                   style={{
-                    color: Math.abs(pitch.cents) < 10 ? "#10b981" : "#f59e0b",
+                color: Math.abs(pitch.cents) < 10 ? "var(--accent)" : "var(--gold)",
                   }}
                 >
                   {pitch.note}
@@ -349,8 +349,8 @@ export function HandPoseCard({ instrumentName, pitch }: HandPoseCardProps) {
           border: "1px solid rgba(16,185,129,0.2)",
         }}
       >
-        <p style={{ fontSize: "0.78rem", color: "#6ee7b7", margin: 0 }}>
-          <Icon name="lightbulb" size={14} color="#6ee7b7" />{" "}
+        <p style={{ fontSize: "0.78rem", color: "var(--accent-light)", margin: 0 }}>
+          <Icon name="lightbulb" size={14} color="var(--accent-light)" />{" "}
           <strong>¿Por qué es importante?</strong> La posición incorrecta de manos es
           la causa principal de lesiones como el síndrome del túnel carpiano en
           músicos. Esta función ayuda a prevenirlo con feedback visual en tiempo

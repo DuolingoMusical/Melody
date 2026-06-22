@@ -31,8 +31,8 @@ type StatusKey = "intune" | "close" | "off";
 
 function statusOf(cents: number): { key: StatusKey; color: string; label: string } {
   const a = Math.abs(cents);
-  if (a <= 5) return { key: "intune", color: "var(--green)", label: "Afinada" };
-  if (a <= 20) return { key: "close", color: "#f59e0b", label: cents > 0 ? "Un poco alta" : "Un poco baja" };
+  if (a <= 5) return { key: "intune", color: "var(--accent)", label: "Afinada" };
+  if (a <= 20) return { key: "close", color: "#FFB020", label: cents > 0 ? "Un poco alta" : "Un poco baja" };
   return { key: "off", color: "var(--red)", label: cents > 0 ? "Muy alta" : "Muy baja" };
 }
 
@@ -68,11 +68,11 @@ function Headstock({ activeIdx, color }: { activeIdx: number | null; color: stri
       />
       {/* Accent stripe */}
       <path d="M110,8 C152,8 180,30 180,68 C180,108 154,128 132,140 L132,168 L88,168 L88,140 C66,128 40,108 40,68 C40,30 68,8 110,8 Z"
-        fill="none" stroke="url(#tunerGrad)" strokeWidth={1} opacity={0.5}/>
+        fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth={1} opacity={0.5}/>
       <defs>
         <linearGradient id="tunerGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#7c3aed" />
-          <stop offset="100%" stopColor="#06b6d4" />
+          <stop offset="0%" stopColor="rgba(255,255,255,0.2)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0.05)" />
         </linearGradient>
       </defs>
 
@@ -177,7 +177,7 @@ export function GuitarTunerSection({ pitch }: { pitch: PitchState }) {
       </div>
 
       {pitch.error && (
-        <div style={{ background: "rgba(239,68,68,0.1)", border: "1px solid var(--red)", borderRadius: "var(--radius-sm)", padding: "10px 14px", marginBottom: "16px", color: "var(--red)", fontSize: "0.875rem" }}>
+        <div style={{ background: "rgba(255,82,82,0.1)", border: "1px solid var(--red)", borderRadius: "var(--radius-sm)", padding: "10px 14px", marginBottom: "16px", color: "var(--red-light)", fontSize: "0.875rem" }}>
           {pitch.error}
         </div>
       )}

@@ -83,14 +83,14 @@ export function AssessmentSection({
             <div style={{textAlign:"left",margin:"4px 0 20px"}}>
               <div style={{fontSize:"0.85rem",fontWeight:700,marginBottom:"10px",color:"var(--text-secondary)"}}>Tu desempeño por área:</div>
               {Object.entries(quizResult.category_scores as Record<string, number>).map(([cat, pct]) => {
-                const color = weak.has(cat) ? "var(--red)" : strong.has(cat) ? "var(--green)" : "#f59e0b";
+                const color = weak.has(cat) ? "var(--red)" : strong.has(cat) ? "var(--green)" : "var(--gold)";
                 return (
                   <div key={cat} style={{marginBottom:"8px"}}>
                     <div style={{display:"flex",justifyContent:"space-between",fontSize:"0.78rem",marginBottom:"3px"}}>
                       <span>{CATEGORY_LABELS[cat] || cat}</span>
                       <span style={{fontWeight:700,color}}>{pct}%</span>
                     </div>
-                    <div style={{height:"6px",borderRadius:"4px",background:"rgba(255,255,255,0.08)",overflow:"hidden"}}>
+                    <div style={{height:"6px",borderRadius:"4px",background:"var(--bg-secondary)",overflow:"hidden"}}>
                       <div style={{height:"100%",width:`${pct}%`,background:color,borderRadius:"4px"}}/>
                     </div>
                   </div>

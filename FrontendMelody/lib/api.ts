@@ -1,7 +1,8 @@
 import axios from "axios";
 import Cookies from "js-cookie";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+export const API_BASE_URL = API_URL.replace(/\/api\/?$/, "");
 
 const api = axios.create({
   baseURL: API_URL,
@@ -168,6 +169,8 @@ export const adminAPI = {
   updateUser: (id: number, data: object) => api.patch(`/admin-panel/users/${id}/`, data),
   deleteUser: (id: number) => api.delete(`/admin-panel/users/${id}/`),
   getPlatformStats: () => api.get("/admin-panel/platform-stats/"),
+  sendNotification: (data: { title: string; message: string; target_audience?: string }) =>
+    api.post("/admin-panel/notifications/", data),
 };
 
 export async function apiFetch(path: string, opts: RequestInit = {}) {

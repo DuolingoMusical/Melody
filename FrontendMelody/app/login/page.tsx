@@ -146,23 +146,23 @@ export default function LoginPage() {
     {GOOGLE_CLIENT_ID && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />}
     <div className="grid-2" style={{ minHeight: "100vh" }}>
       {/* Hero */}
-      <div className="flex-col" style={{ background: "linear-gradient(145deg,#0d0d18,#1a0a3a,#0a1a2e)", padding: "60px", justifyContent: "center", position: "relative", overflow: "hidden", display: "flex" }}>
-        <div style={{ position: "absolute", top: "-150px", right: "-150px", width: "400px", height: "400px", borderRadius: "50%", background: "radial-gradient(circle,rgba(124,58,237,0.25),transparent 70%)" }} />
-        <div style={{ position: "absolute", bottom: "-100px", left: "-100px", width: "350px", height: "350px", borderRadius: "50%", background: "radial-gradient(circle,rgba(6,182,212,0.15),transparent 70%)" }} />
+      <div className="flex-col" style={{ background: "#1E1E2E", padding: "60px", justifyContent: "center", position: "relative", overflow: "hidden", display: "flex" }}>
+        <div style={{ position: "absolute", top: "-150px", right: "-150px", width: "400px", height: "400px", borderRadius: "50%", background: "radial-gradient(circle,rgba(16,185,129,0.05),transparent 70%)" }} />
+        <div style={{ position: "absolute", bottom: "-100px", left: "-100px", width: "350px", height: "350px", borderRadius: "50%", background: "radial-gradient(circle,rgba(59,130,246,0.05),transparent 70%)" }} />
         {/* Floating notes — posiciones fijas para evitar hydration mismatch */}
         {NOTES.map((n, i) => (
           <span key={i} style={{ position: "absolute", fontSize: `${0.8 + (i % 3) * 0.3}rem`, opacity: 0.1, left: `${(i * 14 + 3) % 95}%`, top: `${(i * 17 + 10) % 80 + 10}%`, animation: `float ${15 + i * 2}s linear infinite`, animationDelay: `${i * 2}s` }}><Icon name={n} size={14 + (i % 3) * 6} /></span>
         ))}
         <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "48px", position: "relative", zIndex: 1 }}>
-          <div style={{ width: "48px", height: "48px", background: "linear-gradient(135deg,#7c3aed,#06b6d4)", borderRadius: "14px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", boxShadow: "0 0 30px rgba(124,58,237,0.4)" }}><Icon name="music-note" size={24} color="#fff" /></div>
-          <span style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", fontWeight: 800 }}>Melody<span style={{ background: "linear-gradient(135deg,#7c3aed,#06b6d4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Path</span></span>
+          <div style={{ width: "48px", height: "48px", background: "var(--accent)", borderRadius: "14px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem" }}><Icon name="music-note" size={24} color="#fff" /></div>
+          <span style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", fontWeight: 800 }}>Melody<span style={{ color: "var(--text-secondary)" }}>Path</span></span>
         </div>
         <div style={{ position: "relative", zIndex: 1 }}>
-          <p style={{ fontSize: "0.8rem", fontWeight: 600, letterSpacing: "2px", textTransform: "uppercase", color: "#9d5df0", marginBottom: "12px" }}>Plataforma Musical con IA</p>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(2rem,3.5vw,2.8rem)", fontWeight: 900, lineHeight: 1.15, marginBottom: "18px" }}>
-            Tu viaje musical<br /><span style={{ background: "linear-gradient(135deg,#7c3aed,#06b6d4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>empieza aquí</span>
+          <p style={{ fontSize: "0.8rem", fontWeight: 600, letterSpacing: "2px", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "12px" }}>Plataforma Musical con IA</p>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(2rem,3.5vw,2.8rem)", fontWeight: 900, lineHeight: 1.15, marginBottom: "18px", color: "#F8F9FA" }}>
+            Tu viaje musical<br /><span style={{ color: "var(--cyan-light)" }}>empieza aquí</span>
           </h1>
-          <p style={{ color: "#9490b5", fontSize: "0.95rem", lineHeight: 1.7, maxWidth: "400px" }}>
+          <p style={{ color: "#A0A0B0", fontSize: "0.95rem", lineHeight: 1.7, maxWidth: "400px" }}>
             Aprende piano, guitarra, batería y canto con inteligencia artificial que se adapta a tu ritmo. Gamificación, retos y comunidad.
           </p>
           <div style={{ marginTop: "40px", display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -173,8 +173,8 @@ export default function LoginPage() {
               { icon: "group", title: "Comunidad", desc: "Rankings y grupos de estudio" },
             ].map((f, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <div style={{ width: "34px", height: "34px", background: "rgba(255,255,255,0.06)", borderRadius: "9px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1rem", flexShrink: 0 }}><Icon name={f.icon} size={18} color="#a78bfa" /></div>
-                <span style={{ fontSize: "0.875rem", color: "#9490b5" }}><strong style={{ color: "#f1f0ff" }}>{f.title}</strong> — {f.desc}</span>
+                <div style={{ width: "34px", height: "34px", background: "rgba(255,255,255,0.06)", borderRadius: "9px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1rem", flexShrink: 0 }}><Icon name={f.icon} size={18} color="var(--cyan-light)" /></div>
+                <span style={{ fontSize: "0.875rem", color: "#A0A0B0" }}><strong style={{ color: "#F8F9FA" }}>{f.title}</strong> — {f.desc}</span>
               </div>
             ))}
           </div>
@@ -207,7 +207,7 @@ export default function LoginPage() {
                 <label className="form-label">Contraseña</label>
                 <div style={{ position: "relative" }}>
                   <input className={`form-input ${loginErrors.pw ? "border-red" : ""}`} type={showPw ? "text" : "password"} placeholder="••••••••" value={loginPw} onChange={e => { setLoginPw(e.target.value); setLoginErrors({...loginErrors, pw: undefined}); }} style={{ paddingRight: "42px" }} autoComplete="current-password" />
-                  <button type="button" onClick={() => setShowPw(!showPw)} style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem" }}><Icon name={showPw ? "visibility" : "visibility"} size={18} /></button>
+                  <button type="button" onClick={() => setShowPw(!showPw)} style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem" }}><Icon name={showPw ? "eye-off" : "visibility"} size={18} /></button>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginTop: "4px" }}>
                   <ErrorMsg msg={loginErrors.pw} />
@@ -243,7 +243,7 @@ export default function LoginPage() {
           {tab === "register" && (
             <form onSubmit={handleRegister} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div>
-                <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", fontWeight: 800, marginBottom: "4px", display: "flex", alignItems: "center", gap: "8px" }}>Crea tu cuenta <Icon name="music-note" size={22} color="#a78bfa" /></h2>
+                <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", fontWeight: 800, marginBottom: "4px", display: "flex", alignItems: "center", gap: "8px" }}>Crea tu cuenta <Icon name="music-note" size={22} color="var(--cyan-light)" /></h2>
                 <p className="text-secondary text-sm">Únete a miles de músicos</p>
               </div>
               <div className="form-group">
@@ -276,7 +276,7 @@ export default function LoginPage() {
             <form onSubmit={handleRecovery} style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
               <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: "flex-start", padding: "4px 0", color: "var(--text-muted)" }} onClick={() => setTab("login")}>← Volver</button>
               <div>
-                <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", fontWeight: 800, marginBottom: "4px", display: "flex", alignItems: "center", gap: "8px" }}>Recuperar contraseña <Icon name="lock" size={22} color="#a78bfa" /></h2>
+                <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", fontWeight: 800, marginBottom: "4px", display: "flex", alignItems: "center", gap: "8px" }}>Recuperar contraseña <Icon name="lock" size={22} color="var(--cyan-light)" /></h2>
                 <p className="text-secondary text-sm">Te enviaremos un enlace de acceso</p>
               </div>
               <div className="form-group">

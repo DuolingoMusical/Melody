@@ -79,10 +79,10 @@ function MiniPiano({ onPlay, pressedMidis, revealed }: {
             style={{
               position: "absolute", left: `${WHITE_OFFSETS[i] * 40}px`, top: 0,
               width: "38px", height: "122px",
-              background: isPressed ? "linear-gradient(180deg,#7c3aed,#a78bfa)" : "linear-gradient(180deg,#ffffff,#f0f0f0)",
-              border: isPressed ? "none" : "1px solid #ccc", borderRadius: "0 0 6px 6px",
+              background: isPressed ? "var(--accent)" : "#F8F9FA",
+              border: isPressed ? "1px solid var(--accent)" : "1px solid #d0d0d8", borderRadius: "0 0 6px 6px",
               cursor: "pointer", zIndex: 1, display: "flex", alignItems: "flex-end", justifyContent: "center",
-              paddingBottom: "8px", boxShadow: isPressed ? "0 0 16px rgba(124,58,237,0.6)" : "2px 4px 6px rgba(0,0,0,0.25)",
+              paddingBottom: "8px", boxShadow: isPressed ? "0 0 0 1px var(--accent)" : "2px 4px 6px rgba(0,0,0,0.25)",
               transition: "background 0.08s",
             }}>
             {revealed && <span style={{ fontSize: "0.55rem", color: isPressed ? "#fff" : "#9490b5", fontWeight: 700 }}>{midiToLabel(midi)}</span>}
@@ -95,9 +95,10 @@ function MiniPiano({ onPlay, pressedMidis, revealed }: {
           <div key={midi} onMouseDown={() => onPlay(midi)}
             style={{
               position: "absolute", left: `${leftPx}px`, top: 0, width: "26px", height: "78px",
-              background: isPressed ? "linear-gradient(180deg,#7c3aed,#5b21b6)" : "linear-gradient(180deg,#1a1a2e,#0a0a18)",
+              background: isPressed ? "var(--accent)" : "#1E1E2E",
+              border: isPressed ? "1px solid var(--accent)" : "1px solid #121212",
               borderRadius: "0 0 5px 5px", cursor: "pointer", zIndex: 2,
-              boxShadow: isPressed ? "0 0 14px rgba(124,58,237,0.8)" : "2px 4px 4px rgba(0,0,0,0.5)",
+              boxShadow: isPressed ? "0 0 0 1px var(--accent)" : "2px 4px 4px rgba(0,0,0,0.5)",
               transition: "background 0.08s",
             }} />
         );
@@ -186,11 +187,11 @@ export function IntervalTrainerSection() {
         </h2>
         <div className="card" style={{
           padding: "28px", textAlign: "center",
-          background: accuracy >= 80 ? "rgba(16,185,129,0.1)" : accuracy >= 50 ? "rgba(245,158,11,0.1)" : "rgba(239,68,68,0.1)",
-          border: `1px solid ${accuracy >= 80 ? "var(--green)" : accuracy >= 50 ? "#f59e0b" : "var(--red)"}40`,
+          background: accuracy >= 80 ? "rgba(16,185,129,0.1)" : accuracy >= 50 ? "rgba(255,176,32,0.1)" : "rgba(255,82,82,0.1)",
+          border: `1px solid ${accuracy >= 80 ? "var(--accent)" : accuracy >= 50 ? "var(--gold)" : "var(--red)"}40`,
         }}>
           <div style={{ fontSize: "3rem", fontWeight: 900, fontFamily: "var(--font-display)",
-            color: accuracy >= 80 ? "var(--green)" : accuracy >= 50 ? "#f59e0b" : "var(--red)" }}>
+            color: accuracy >= 80 ? "var(--accent)" : accuracy >= 50 ? "var(--gold)" : "var(--red)" }}>
             {accuracy}%
           </div>
           <p style={{ fontSize: "1rem", fontWeight: 700, marginBottom: "4px" }}>

@@ -66,7 +66,7 @@ export const MetronomeSection = ({ metronome }: MetronomeSectionProps) => (
         max={220}
         value={metronome.bpm}
         onChange={(e) => metronome.setBpm(Number(e.target.value))}
-        style={{ width: "100%", marginBottom: "16px", accentColor: "#7c3aed" }}
+        style={{ width: "100%", marginBottom: "16px", accentColor: "var(--accent)" }}
       />
 
       <div
@@ -134,10 +134,10 @@ export const MetronomeSection = ({ metronome }: MetronomeSectionProps) => (
               background:
                 metronome.isPlaying && metronome.beat === i
                   ? i === 0
-                    ? "#10b981"
-                    : "#7c3aed"
+                    ? "var(--accent)"
+                    : "var(--cyan)"
                   : "var(--bg-secondary)",
-              border: `2px solid ${i === 0 ? "#10b981" : "#7c3aed"}`,
+              border: `2px solid ${i === 0 ? "var(--accent)" : "var(--cyan)"}`,
               transition: "all 0.1s",
               transform:
                 metronome.isPlaying && metronome.beat === i

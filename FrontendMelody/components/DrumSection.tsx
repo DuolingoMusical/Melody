@@ -7,13 +7,13 @@ import { useAudioSamples } from "../hooks/useAudioSamples";
 export type DrumId = "kick"|"snare"|"hihat_c"|"hihat_o"|"tom1"|"tom2"|"crash";
 
 export const DRUM_PADS: { id: DrumId; label: string; key: string; color: string; emoji: string; }[] = [
-  { id:"crash",   label:"Crash",      key:"Q",     color:"#ec4899", emoji:"🎵" },
-  { id:"hihat_c", label:"Hi-Hat x",   key:"W",     color:"#10b981", emoji:"🎩" },
-  { id:"hihat_o", label:"HH Abierto", key:"E",     color:"#34d399", emoji:"🎩" },
-  { id:"tom1",    label:"Tom 1",      key:"U",     color:"#f59e0b", emoji:"🥁" },
-  { id:"tom2",    label:"Tom 2",      key:"I",     color:"#f97316", emoji:"🥁" },
-  { id:"snare",   label:"Caja",       key:"J",     color:"#06b6d4", emoji:"🥁" },
-  { id:"kick",    label:"Bombo",      key:"SPACE", color:"#7c3aed", emoji:"🥁" },
+  { id:"crash",   label:"Crash",      key:"Q",     color:"#FFB020", emoji:"🎵" },
+  { id:"hihat_c", label:"Hi-Hat x",   key:"W",     color:"#10B981", emoji:"🎩" },
+  { id:"hihat_o", label:"HH Abierto", key:"E",     color:"#34D399", emoji:"🎩" },
+  { id:"tom1",    label:"Tom 1",      key:"U",     color:"#FFC857", emoji:"🥁" },
+  { id:"tom2",    label:"Tom 2",      key:"I",     color:"#FFB020", emoji:"🥁" },
+  { id:"snare",   label:"Caja",       key:"J",     color:"#3B82F6", emoji:"🥁" },
+  { id:"kick",    label:"Bombo",      key:"SPACE", color:"#10B981", emoji:"🥁" },
 ];
 
 export const DRUM_PATTERNS: { name: string; bpm: number; steps: (DrumId|null)[][]; }[] = [
@@ -131,7 +131,7 @@ export function DrumSection() {
       {mode !== "highway" && (<>
 
       {/* DRUM PADS */}
-      <div className="card mb-4" style={{ background: "linear-gradient(180deg,#0f0f1a,#150b2a)", border: "1px solid rgba(124,58,237,0.35)", padding: "20px" }}>
+      <div className="card mb-4" style={{ background: "var(--bg-card)", border: "1px solid var(--border-light)", padding: "20px" }}>
 
         {/* Top row: crash / hihats */}
         <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "10px" }}>
@@ -141,12 +141,11 @@ export function DrumSection() {
               onTouchStart={(e) => { e.preventDefault(); playDrum(pad.id); }}
               style={{
                 width: "96px", height: "58px", cursor: "pointer", fontWeight: 700, fontSize: "0.72rem",
-                background: hitFlash === pad.id ? pad.color : `${pad.color}22`,
+                background: hitFlash === pad.id ? pad.color : "var(--bg-card-hover)",
                 border: `2px solid ${pad.color}`, borderRadius: "var(--radius-sm)",
                 color: hitFlash === pad.id ? "#fff" : pad.color,
                 transition: "all 0.08s", touchAction: "none",
                 transform: hitFlash === pad.id ? "scale(0.91)" : "scale(1)",
-                boxShadow: hitFlash === pad.id ? `0 0 18px ${pad.color}88` : "",
                 display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1px",
               }}>
               <span style={{ fontSize: "1rem" }}>{pad.emoji}</span>
@@ -164,12 +163,11 @@ export function DrumSection() {
               onTouchStart={(e) => { e.preventDefault(); playDrum(pad.id); }}
               style={{
                 width: "96px", height: "74px", cursor: "pointer", fontWeight: 700, fontSize: "0.75rem",
-                background: hitFlash === pad.id ? pad.color : `${pad.color}22`,
+                background: hitFlash === pad.id ? pad.color : "var(--bg-card-hover)",
                 border: `2px solid ${pad.color}`, borderRadius: "var(--radius-sm)",
                 color: hitFlash === pad.id ? "#fff" : pad.color,
                 transition: "all 0.08s", touchAction: "none",
                 transform: hitFlash === pad.id ? "scale(0.91)" : "scale(1)",
-                boxShadow: hitFlash === pad.id ? `0 0 18px ${pad.color}88` : "",
                 display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px",
               }}>
               <span style={{ fontSize: "1.2rem" }}>{pad.emoji}</span>
@@ -186,12 +184,11 @@ export function DrumSection() {
             onTouchStart={(e) => { e.preventDefault(); playDrum("kick"); }}
             style={{
               width: "308px", height: "70px", cursor: "pointer", fontWeight: 800, fontSize: "1rem",
-              background: hitFlash === "kick" ? "#7c3aed" : "rgba(124,58,237,0.18)",
-              border: "2px solid #7c3aed", borderRadius: "var(--radius-sm)",
-              color: hitFlash === "kick" ? "#fff" : "#a78bfa",
+              background: hitFlash === "kick" ? "var(--accent)" : "var(--bg-card-hover)",
+              border: "2px solid var(--accent)", borderRadius: "var(--radius-sm)",
+              color: hitFlash === "kick" ? "#fff" : "var(--accent-light)",
               transition: "all 0.08s", touchAction: "none",
               transform: hitFlash === "kick" ? "scale(0.95)" : "scale(1)",
-              boxShadow: hitFlash === "kick" ? "0 0 28px rgba(124,58,237,0.65)" : "",
               display: "flex", alignItems: "center", justifyContent: "center", gap: "12px",
             }}>
             {"\uD83E\uDD41"} Bombo <span style={{ fontSize: "0.65rem", opacity: 0.6 }}>[SPACE]</span>

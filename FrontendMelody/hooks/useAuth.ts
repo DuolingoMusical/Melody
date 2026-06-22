@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import toast from "react-hot-toast";
 import { useAuthStore, AuthUser } from "../store/useAuthStore";
-import { apiFetch } from "../lib/api";
+import { apiFetch, API_URL } from "../lib/api";
 
-const API = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api").replace(/\/$/, "");
+const API = API_URL.replace(/\/$/, "");
 
 export type User = AuthUser;
 

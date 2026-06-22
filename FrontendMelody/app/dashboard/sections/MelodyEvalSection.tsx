@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import Cookies from "js-cookie";
 import { FiMusic } from "react-icons/fi";
 import { Icon } from "../../../components/Icon";
+import { API_URL } from "../../../lib/api";
 
 interface PitchState {
   note: string;
@@ -82,9 +83,7 @@ export const MelodyEvalSection = ({
       const fd = new FormData();
       fd.append("audio", blob, "melody_eval.webm");
       fd.append("target_bpm", String(melody.bpm));
-      const apiBase = (
-        process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api"
-      ).replace(/\/$/, "");
+      const apiBase = API_URL.replace(/\/$/, "");
       const res = await fetch(`${apiBase}/ai/audio/`, {
         method: "POST",
         headers: {
@@ -282,12 +281,12 @@ export const MelodyEvalSection = ({
             const isCurrent = melActive && i === melPos;
             const bg =
               status === "correct"
-                ? "#10b981"
+                ? "var(--accent)"
                 : status === "wrong"
-                ? "#ef4444"
+                ? "var(--red)"
                 : isCurrent
-                ? "#7c3aed"
-                : "var(--bg-secondary)";
+                ? "var(--cyan)"
+                : "var(--bg-card)";
             const color =
               status !== "pending" || isCurrent
                 ? "#fff"
@@ -307,16 +306,16 @@ export const MelodyEvalSection = ({
                   background: bg,
                   color,
                   border: isCurrent
-                    ? "2px solid #a855f7"
+                    ? "2px solid var(--cyan-light)"
                     : `1px solid ${
-                        bg === "var(--bg-secondary)"
+                        bg === "var(--bg-card)"
                           ? "var(--border)"
                           : bg
                       }`,
                   transition: "all 0.2s",
                   transform: isCurrent ? "scale(1.15)" : "scale(1)",
                   boxShadow: isCurrent
-                    ? "0 0 12px rgba(124,58,237,0.5)"
+                    ? "0 0 12px var(--cyan-glow)"
                     : "",
                 }}
               >
@@ -352,7 +351,7 @@ export const MelodyEvalSection = ({
                 style={{
                   fontSize: "2rem",
                   fontWeight: 900,
-                  color: "#7c3aed",
+                  color: "var(--cyan-light)",
                   fontFamily: "var(--font-display)",
                 }}
               >
@@ -383,9 +382,9 @@ export const MelodyEvalSection = ({
                   fontFamily: "var(--font-display)",
                   color:
                     pitch.note === melody.notes[melPos]
-                      ? "#10b981"
+                      ? "var(--accent)"
                       : pitch.note
-                      ? "#f59e0b"
+                      ? "var(--gold)"
                       : "var(--text-muted)",
                 }}
               >
@@ -434,18 +433,18 @@ export const MelodyEvalSection = ({
               padding: "16px",
               background:
                 accuracy >= 80
-                  ? "rgba(16,185,129,0.1)"
+                  ? "var(--accent-glow)"
                   : accuracy >= 50
-                  ? "rgba(245,158,11,0.1)"
-                  : "rgba(239,68,68,0.1)",
+                  ? "rgba(255,176,32,0.1)"
+                  : "rgba(255,82,82,0.1)",
               borderRadius: "var(--radius-sm)",
               border: `1px solid ${
                 accuracy >= 80
-                  ? "#10b981"
+                  ? "var(--accent)"
                   : accuracy >= 50
-                  ? "#f59e0b"
-                  : "#ef4444"
-              }40`,
+                  ? "var(--gold)"
+                  : "var(--red)"
+              }`,
             }}
           >
             <div
@@ -463,10 +462,10 @@ export const MelodyEvalSection = ({
                   fontFamily: "var(--font-display)",
                   color:
                     accuracy >= 80
-                      ? "#10b981"
+                      ? "var(--accent)"
                       : accuracy >= 50
-                      ? "#f59e0b"
-                      : "#ef4444",
+                      ? "var(--gold)"
+                      : "var(--red)",
                 }}
               >
                 {accuracy}%
@@ -534,7 +533,7 @@ export const MelodyEvalSection = ({
                 style={{
                   marginTop: "12px",
                   padding: "10px 14px",
-                  background: "rgba(124,58,237,0.08)",
+                  background: "var(--bg-secondary)",
                   borderRadius: "var(--radius-xs)",
                   border: "1px solid var(--accent)",
                   fontSize: "0.82rem",
@@ -562,8 +561,8 @@ export const MelodyEvalSection = ({
                     style={{
                       color:
                         librasoResult.pitch_accuracy >= 70
-                          ? "#10b981"
-                          : "#f59e0b",
+                          ? "var(--accent)"
+                          : "var(--gold)",
                     }}
                   >
                     {librasoResult.pitch_accuracy?.toFixed(1) || "—"}%
@@ -575,8 +574,8 @@ export const MelodyEvalSection = ({
                     style={{
                       color:
                         librasoResult.rhythm_accuracy >= 70
-                          ? "#10b981"
-                          : "#f59e0b",
+                          ? "var(--accent)"
+                          : "var(--gold)",
                     }}
                   >
                     {librasoResult.rhythm_accuracy?.toFixed(1) || "—"}%
@@ -584,14 +583,14 @@ export const MelodyEvalSection = ({
                 </p>
                 <p>
                   <Icon name="bolt" size={14}/> XP ganado:{" "}
-                  <strong style={{ color: "#f59e0b" }}>+10 XP</strong>
+                    <strong style={{ color: "var(--gold)" }}>+10 XP</strong>
                 </p>
                 {librasoResult.detected_instrument && (
                   <div
                     style={{
                       marginTop: "8px",
                       padding: "8px 12px",
-                      background: "rgba(124,58,237,0.06)",
+                      background: "var(--bg-secondary)",
                       borderRadius: "8px",
                     }}
                   >
@@ -612,7 +611,7 @@ export const MelodyEvalSection = ({
                       {librasoResult.instrument_confidence != null && (
                         <span
                           style={{
-                            color: "#6b7280",
+                            color: "var(--text-muted)",
                             marginLeft: "6px",
                           }}
                         >

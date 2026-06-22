@@ -1,6 +1,6 @@
 "use client";
 
-import { MdMusicNote } from "react-icons/md";
+import { LuMusic } from "react-icons/lu";
 
 export default function GlobalError({
   error,
@@ -17,13 +17,13 @@ export default function GlobalError({
       alignItems: "center",
       justifyContent: "center",
       gap: "1rem",
-      background: "var(--bg-primary, #0d0d1a)",
-      color: "var(--text-primary, #e0e0e0)",
+      background: "#121212",
+      color: "#F8F9FA",
       fontFamily: "system-ui, sans-serif",
     }}>
-      <MdMusicNote size={48} color="var(--accent, #7c3aed)" />
+      <LuMusic size={48} color="#F8F9FA" />
       <h2 style={{ margin: 0, fontSize: "1.4rem" }}>Algo salió mal</h2>
-      <p style={{ margin: 0, color: "var(--text-secondary, #999)", maxWidth: 400, textAlign: "center" }}>
+      <p style={{ margin: 0, color: "#A0A0B0", maxWidth: 400, textAlign: "center" }}>
         Ocurrió un error inesperado. Intenta recargar la página.
       </p>
       <button
@@ -33,8 +33,8 @@ export default function GlobalError({
           padding: "0.6rem 1.5rem",
           borderRadius: "8px",
           border: "none",
-          background: "var(--accent, #7c3aed)",
-          color: "#fff",
+          background: "#10B981",
+          color: "#ffffff",
           cursor: "pointer",
           fontSize: "0.95rem",
           fontWeight: 600,
