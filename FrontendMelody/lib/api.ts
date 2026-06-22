@@ -64,7 +64,7 @@ export const usersAPI = {
   update: (id: number, data: object) => api.patch(`/users/${id}/`, data),
   delete: (id: number) => api.delete(`/users/${id}/`),
   updateInstrument: (instrument: string) =>
-    api.patch("/users/me/instrument/", { instrument }),
+    api.patch("/auth/me/instrument/", { instrument }),
 };
 
 // ── Instruments ───────────────────────────────────────

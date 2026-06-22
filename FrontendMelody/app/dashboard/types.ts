@@ -129,7 +129,7 @@ export interface ExerciseFeedback {
   correct_answer: string;
   explanation: string;
   xp_earned: number;
-  is_correct?: boolean;
+  is_correct?: boolean; // alias for correct; some endpoints return this field name
 }
 
 export interface AiLesson {

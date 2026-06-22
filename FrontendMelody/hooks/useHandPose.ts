@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HandLandmarker, FilesetResolver, type HandLandmarkerResult } from "@mediapipe/tasks-vision";
+import type { HandLandmarker, HandLandmarkerResult } from "@mediapipe/tasks-vision";
 
 export type HandPostureStatus = "none" | "good" | "warning" | "bad";
 export type FingerStatus = "good" | "warn" | "bad";
@@ -41,6 +41,7 @@ async function getSharedLandmarker(): Promise<HandLandmarker> {
   if (_loadingPromise) return _loadingPromise;
 
   _loadingPromise = (async () => {
+    const { HandLandmarker, FilesetResolver } = await import("@mediapipe/tasks-vision");
     const fileset = await FilesetResolver.forVisionTasks(WASM_BASE);
     try {
       _sharedLandmarker = await HandLandmarker.createFromOptions(fileset, {

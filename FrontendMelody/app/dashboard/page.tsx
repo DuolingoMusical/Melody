@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import {
   FiHome, FiClipboard, FiMusic, FiBook, FiTarget, FiSliders,
   FiZap, FiTrendingUp, FiAward, FiUsers, FiSettings, FiLogOut,
-  FiStar, FiBarChart2, FiCheckCircle, FiArrowRight,
+  FiStar, FiBarChart2, FiCheckCircle, FiArrowRight, FiHeart,
 } from "react-icons/fi";
 import { GiGuitarHead, GiMusicalNotes, GiPianoKeys } from "react-icons/gi";
 import Icon from "../../components/Icon";
@@ -25,7 +25,6 @@ const GuitarTunerSection = dynamic(() => import("../../components/GuitarTunerSec
 const IntervalTrainerSection = dynamic(() => import("../../components/IntervalTrainerSection").then(mod => mod.IntervalTrainerSection), { ssr: false, loading: SectionLoading });
 const VocalWarmupSection = dynamic(() => import("../../components/VocalWarmupSection").then(mod => mod.VocalWarmupSection), { ssr: false, loading: SectionLoading });
 const TutorChatBox = dynamic(() => import("../../components/TutorChatBox").then(mod => mod.TutorChatBox), { ssr: false, loading: () => <div className="skeleton" style={{width:"100%", height:"400px"}}/> });
-const HandPoseCard = dynamic(() => import("../../components/HandPoseCard").then(mod => mod.HandPoseCard), { ssr: false, loading: () => <div className="skeleton" style={{width:"100%", height:"200px"}}/> });
 
 const AiLessonsSection = dynamic(() => import("./sections/AiLessonsSection").then(mod => mod.AiLessonsSection), { ssr: false, loading: SectionLoading });
 const FreePracticeSection = dynamic(() => import("./sections/FreePracticeSection").then(mod => mod.FreePracticeSection), { ssr: false, loading: SectionLoading });
@@ -87,6 +86,7 @@ export default function DashboardPage() {
   const { user, setUser, stats, setStats } = useAuthStore();
   const [active, setActive] = useState("overview");
   const [showSplash, setShowSplash] = useState(false);
+  const [navHearts] = useState(5); // Lives indicator — managed per-exercise session
 
   // Check first visit for splash screen
   useEffect(() => {
@@ -326,6 +326,18 @@ export default function DashboardPage() {
         <div className="nav-right">
           {stats && <div className="xp-pill flex-row-gap-8"><FiStar size={13} color="var(--gold)"/> {stats.xp} XP</div>}
           {stats && <div className="xp-pill flex-row-gap-8" style={{color:"var(--text-secondary)"}}><FiZap size={13} color="var(--gold)"/> {stats.streak}</div>}
+          {/* Hearts / lives indicator */}
+          <div className="xp-pill flex-row-gap-8" style={{ gap: "3px" }} title={`${navHearts} vidas restantes`}>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <FiHeart
+                key={i}
+                size={13}
+                color={i < navHearts ? "#ef4444" : "var(--bg-elevated)"}
+                fill={i < navHearts ? "#ef4444" : "none"}
+                style={{ transition: "all 0.3s" }}
+              />
+            ))}
+          </div>
           {user?.is_premium ? (
             <span className="badge badge-gold hover-lift" style={{fontSize:"0.7rem"}}>Premium</span>
           ) : (
